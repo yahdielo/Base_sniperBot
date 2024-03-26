@@ -4,7 +4,7 @@ require('dotenv').config();
 const provider = new ethers.JsonRpcProvider(process.env.ALCHEMY_API_KEY);
 const popoAbi = require('./ABIs/POPO.json');
 const UniV2RouterAddress = '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
-const UniV2RouterABI = require('./ABIs/Univ2RouterABI.json');
+const UniV2RouterABI = require('./ABIs/baseUniversalSwapRouter.json');
 const iface = new ethers.Interface(UniV2RouterABI);
 //const iface = new ethers.Interface(popoAbi);
 

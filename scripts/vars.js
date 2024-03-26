@@ -1,11 +1,18 @@
 //goerli
-const UniSwapV2RouterAddress = '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
 const DAI = '0x11fE4B6AE13d2a6055C8D9cF65c55bac32B5d844';
 const popoTokenAddress = '0x654Ad4934C7644300dE1902bC321C7f1246E6E41';
-const Uniswapv2FactoryAddress = '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f';
 const WETH = ' 0xB4FBF271143F4FBf7B91A5ded31805e42b2208d6';
 const LPContract = '0x8Afc58cfB97658Df63664d943875549F43DDa59c';
 const popoWethPOOLAddress= '0x4C252a0f78B801d8F7C5044BcC4b6b4FcB6b7562';
 const wallt0 = '0x49f2f071B1Ac90eD1DB1426EA01cA4C145c45d48';
 const universalRouter = '0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD';
+
+//BaseL2
+const V3FactoryAdd = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';// only base
+const uniswapV3Pool = '0xADE9BcD4b968EE26Bed102dd43A55f6A8c2416df';
+const Uniswapv2FactoryAddress = '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f';
+const WETHBase = '0x4200000000000000000000000000000000000006';
+const UniversalRouter = '0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD';
+const uniswapV2Router = '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24';
+const RouteProcessor4 = '0x0389879e0156033202C44BF784ac18fC02edeE4f';// contract for swapping on sushi
 //
