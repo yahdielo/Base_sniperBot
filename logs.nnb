@@ -1,0 +1,18 @@
+{
+    "cells": [
+        {
+            "language": "markdown",
+            "source": [
+                "marzo/29/2024\n\ni have a uniswapv2 factory contract that the last active pait created was 180 day ago, something not real cus new pair pop up all the time in uniswapv2.\n\nso i createda pool og a token high and eth, but the transaction actually calls add liquidity that the link to the scan\nhttps://basescan.org/tx/0x4f92efb72617b98e7181a22f7d231f739ef64392d9472f5290be0e6fcefeff31\n\nnow i will try creating a new pool of 2 erc20 token via the uniswao interface and track the transaction to the actual contract creating the pool"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
+                ""
+            ],
+            "outputs": []
+        }
+    ]
+}

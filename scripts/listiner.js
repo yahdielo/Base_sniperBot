@@ -1,14 +1,13 @@
 const { ethers } = require("ethers");
 const { dataDecoder } = require('./decodeData');
-const { V3FactoryAdd, Uniswapv2FactoryAddress } = require('t./vars');
-require('dotenv').config()
+const { universalRouter, universalRouterm } = require('./vars');
+require('dotenv').config();
 
 const wsProvider = new ethers.WebSocketProvider(process.env.BASE_ENDPOINT);
-const factoryV3Abi = require('./ABIs/uniswapV3factoryAbi.json');
-const uniV2Abi = require('./ABIs/v2FactoryABI.json');
+const universalRouterABI = require('./ABIs/universalRouterABI.json');
 
 //contracts intances for univ2 and v3 factory to track new pools
-const v3FactContract = new ethers.Contract(V3FactoryAdd, factoryV3Abi, wsProvider);
+const v3FactContract = new ethers.Contract(V3FactoryAdd, universalRouterABI , wsProvider);
 const v2FactContract = new ethers.Contract(Uniswapv2FactoryAddress, uniV2Abi, wsProvider);
 
 async function main() {
