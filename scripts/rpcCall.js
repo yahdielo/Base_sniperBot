@@ -17,7 +17,7 @@ const payload = {
   jsonrpc: '2.0',
   id: 1,
   method: 'eth_getTransactionByHash',
-  params: [tx.swap]
+  params: [tx.addL]
 };
 
 axios.post(url, payload)
@@ -26,6 +26,7 @@ axios.post(url, payload)
       //receiver response.data.result.r
       //sender resposne.data.result.s
       //value send response.data.result.value
+      console.log(response.data.result)
     if(defiVerse['' + response.data.result.to]){
       console.log('\n=================================\n');
       dataDecoder(defiVerse['' + response.data.result.to], response.data.result.input);

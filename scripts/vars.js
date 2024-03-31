@@ -18,8 +18,8 @@ const mferPair = '0xb08a99ab559e5456907278727a3b0d968c0a313b';
 
 const defiVerse = {
     '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',
-    '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',
-    one : 'hello one'
+    '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',//not same contracts
+    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02'//diferent versison - same abi works
 }
 
 module.exports = {defiVerse}
