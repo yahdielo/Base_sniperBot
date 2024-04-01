@@ -14,13 +14,13 @@ const tx = {
 async function  makeCall() {
   const url = process.env.BASE_RPC;
 
-
-  const payload = {
+let calls = {
+  getPendingTx : {
     jsonrpc: '2.0',
     id: 1,
     method: 'eth_newPendingTransactionFilter'
-  };
-  const myTokens = {//get all tokens own by wallet
+  },
+  getTokens : {//get all tokens own by wallet
     jsonrpc: "2.0",
     method: "alchemy_getTokenBalances",
     headers: {
@@ -28,9 +28,10 @@ async function  makeCall() {
     },
     params: ['0x49f2f071B1Ac90eD1DB1426EA01cA4C145c45d48'],
     id: 42,
-  };
+  }
 
-  axios.post(url, myTokens)
+}
+  axios.post(url, calls.getTokens)
     .then(response => {
 
       let tokens = response.data['result'];
