@@ -16,10 +16,17 @@ const RouteProcessor4 = '0x0389879e0156033202C44BF784ac18fC02edeE4f';// contract
 const mferPair = '0xb08a99ab559e5456907278727a3b0d968c0a313b';
 //
 
-const defiVerse = {
-    '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',
+const defiContracts = {
+    '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',//main contract for v2swaps
     '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',//not same contracts
-    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02'//diferent versison - same abi works
+    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//diferent versison - same abi works
+    selectors : {
+        '0xe8e33700' : 'addLiquidity',
+      }
 }
 
-module.exports = {defiVerse}
+const selector = { 
+    '0xe8e33700' : 'addLiquidity',
+}
+
+module.exports = { defiContracts }

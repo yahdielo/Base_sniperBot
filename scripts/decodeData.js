@@ -15,7 +15,7 @@ async function dataDecoder (name,txData) {
     }
     //decoding data
     let decoded = iface.parseTransaction(dt);
-    console.log(decoded);
+    return decoded
 }
 
 module.exports = { dataDecoder };
