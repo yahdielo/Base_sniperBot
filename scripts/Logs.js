@@ -27,10 +27,10 @@ const logs = (txObj) => {
 
         console.log('====  ',defiContracts.selectors['' + select], '       ====');
         console.log('=====================================================');
-        console.log('TokenA ', '0x'+tokenA,'==');
-        console.log('TokenB ', '0x'+tokenB,'==');
+        console.log('TokenA:', '0x'+tokenA,'==');
+        console.log('TokenB:', '0x'+tokenB,'==');
         console.log('=====================================================');
-        console.log('AmountA:',BigInt('0x'+aAmount), 'amountB:',BigInt('0x'+BAmount));
+        console.log('AmountA:',BigInt('0x'+aAmount), 'amountB:',BigInt('0x'+BAmount));// need to work out where to put the coma
         } else {
             console.log('unknown selector');
         }

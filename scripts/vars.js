@@ -22,11 +22,11 @@ const defiContracts = {
     '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//diferent versison - same abi works
     selectors : {
         '0xe8e33700' : 'addLiquidity',
-      }
-}
-
-const selector = { 
-    '0xe8e33700' : 'addLiquidity',
+      },
+    tokens : { //currently have this tokens
+        '0x4C674b318b27c4061Fc94660922f504a4db6AE79' : 'OZPC',
+        '0x91337a62FaE969e2BcaDeb5B86E6874EbC117286' : 'wif (dogwithbluehat)'
+    }
 }
 
 module.exports = { defiContracts }
