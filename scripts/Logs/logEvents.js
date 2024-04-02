@@ -1,7 +1,7 @@
 
-const { defiContracts }= require('./vars');
+const { defi }= require('../vars');
 
-const logs = (txObj) => {
+const logEvents = (txObj) => {
     //**CALLDATA** addLiquidity
     //** addLiquidity(address,address,uint256,uint256,uint256,uint256,address,uint256) */
     //
@@ -18,14 +18,14 @@ const logs = (txObj) => {
     let aAmount = txObj.input.slice(139, 202);
     let BAmount = txObj.input.slice(204, 204+62);
 
-    if ('uniswapV2Router02'== defiContracts['' + txObj.to]){
+    if ('uniswapV2Router02'== defi['' + txObj.to]){
 
         console.log('\n===============================');
-        console.log('====  ',defiContracts['' + txObj.to], '  ====');
+        console.log('====  ',defi['' + txObj.to], '  ====');
 
         if( defiContracts.selectors['' + select]){
 
-        console.log('====  ',defiContracts.selectors['' + select], '       ====');
+        console.log('====  ',defi.selectors['' + select], '       ====');
         console.log('=====================================================');
         console.log('TokenA:', '0x'+tokenA,'==');
         console.log('TokenB:', '0x'+tokenB,'==');
@@ -36,4 +36,4 @@ const logs = (txObj) => {
         }
     }
 }
-module.exports = { logs };
+module.exports = { logEvents }

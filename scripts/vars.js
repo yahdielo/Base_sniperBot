@@ -16,17 +16,28 @@ const RouteProcessor4 = '0x0389879e0156033202C44BF784ac18fC02edeE4f';// contract
 const mferPair = '0xb08a99ab559e5456907278727a3b0d968c0a313b';
 //
 
-const defiContracts = {
+const defi = {
     '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',//main contract for v2swaps
     '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',//not same contracts
-    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//diferent versison - same abi works
+    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router002',//diferent versison - same abi works
+
+    uniV2Router : { 
+        1 : '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24',
+        2 : '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
+        eventSig : {
+            swapEvent : '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
+            pairCreated : '0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9',
+        },
+    },
     selectors : {
         '0xe8e33700' : 'addLiquidity',
       },
     tokens : { //currently have this tokens
         '0x4C674b318b27c4061Fc94660922f504a4db6AE79' : 'OZPC',
-        '0x91337a62FaE969e2BcaDeb5B86E6874EbC117286' : 'wif (dogwithbluehat)'
+        '0x91337a62FaE969e2BcaDeb5B86E6874EbC117286' : 'wif (dogwithbluehat)',
+        '0x0f884a04d15a3cf4aecda7de0288c3a611326839' : 'CJ',
+        '0x58c385854294F0347242Cf2EC227122928cD5B23' : 'BaseParty'
     }
 }
 
-module.exports = { defiContracts }
+module.exports = { defi }
