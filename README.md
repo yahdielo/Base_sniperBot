@@ -16,7 +16,5 @@ we download the token abi , and get the total supply, ticker symbol, owner.
 https://docs.uniswap.org/contracts/v3/reference/deployments
  
 **dependencies
-
-
 -node
 -alchemy sdk
