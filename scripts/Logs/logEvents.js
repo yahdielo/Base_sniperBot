@@ -1,5 +1,6 @@
 
 const { defi }= require('../vars');
+const { ethers } = require('ethers')
 
 const logEvents = (txObj) => {
     //**CALLDATA** addLiquidity
@@ -15,8 +16,8 @@ const logEvents = (txObj) => {
     let select = txObj.input.slice(0,10);//first 8 bits excluding 0x
     let tokenA = txObj.input.slice(34, 74);
     let tokenB = txObj.input.slice(98, 138);
-    let aAmount = txObj.input.slice(139, 202);
-    let BAmount = txObj.input.slice(204, 204+62);
+    let aAmount = BigInt('0x'+ txObj.input.slice(139, 202));
+    let BAmount = BigInt( '0x'+txObj.input.slice(204, 204+62));
 
     if ('uniswapV2Router02'== defi['' + txObj.to]){
 
@@ -30,7 +31,7 @@ const logEvents = (txObj) => {
         console.log('TokenA:', '0x'+tokenA,'==');
         console.log('TokenB:', '0x'+tokenB,'==');
         console.log('=====================================================');
-        console.log('AmountA:',BigInt('0x'+aAmount), 'amountB:',BigInt('0x'+BAmount));// need to work out where to put the coma
+        console.log('AmountA:', ethers.formatUnits(aAmount), 'amountB:', ethers.formatUnits(BAmount));// need to work out where to put the coma
         } 
         else {
             console.log('unknown selector');
