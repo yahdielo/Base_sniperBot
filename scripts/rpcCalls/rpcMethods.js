@@ -1,7 +1,7 @@
 const { builtinModules } = require("module")
 
 let rpcCalls = {//get all tokens own by wallet
-    blockNumber : {
+    getBlockNumber : {
         "id": 1,
         "jsonrpc": "2.0",
         "method": "eth_blockNumber",

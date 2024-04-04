@@ -7,6 +7,7 @@ require('dotenv').config();
 const provider = new ethers.JsonRpcProvider(process.env.BASE_RPC);
 const signer = new ethers.Wallet(process.env.KINGDINO_PK, provider);
 
+//LOOK IN TO: for some reason the abi is save in the dir im calling the function
 //@DEV currenlty this module is use to get the token abi to get symbol, total
 const getAbi = async (address) => { 
 
@@ -41,5 +42,4 @@ const getAbi = async (address) => {
     // filter this 'Contract source code not verified' 
     // console.log(abi)
 }
-getAbi('0x58c385854294F0347242Cf2EC227122928cD5B23');
-//module.exports = { getAbi }
+module.exports = { getAbi }

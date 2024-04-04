@@ -1,10 +1,6 @@
 
 const axios = require("axios");
-const { Network, Alchemy } = require('alchemy-sdk');
-const { dataDecoder } = require('./decodeData');
 const { rpcCalls } = require('./rpcMethods');
-const { logEvents } = require('./Logs/logEvents');
-const { defi } = require('./vars');
 
 require('dotenv').config()
 
@@ -23,8 +19,14 @@ async function rpcCall(method){
 
   try {
 
-    let response = await axios.post(url, rpcCalls[`${method}`])
-    return response;
+    if (rpcCalls[`${method}`]){
+
+      let response = await axios.post(url, rpcCalls[`${method}`])
+      return response;
+
+    }
+
+    console.log('wrong method')
 
   } catch (e) {
     console.log(e);
