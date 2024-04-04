@@ -22,8 +22,10 @@ const url = process.env.BASE_RPC;
 async function rpcCall(method){
 
   try {
+
     let response = await axios.post(url, rpcCalls[`${method}`])
     return response;
+
   } catch (e) {
     console.log(e);
   }
