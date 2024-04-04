@@ -15,21 +15,17 @@ const tx = {
   'swap' : '0xd187f6488a469c3f5a21305baa2d78491f586d47a9a5357ebec0f8a17cd9e202'
 }
 
+//@DEV: this module makes a rpc call using the alchemy endpoint
+// this module is a reusable function wish gets call body of the rpcCalls object from rpcMethod.js
+// wish you mass the method as a string for example rpcCall('getBlockByNumber');
+
 async function rpcCall(method){
 
-  axios.post(url, rpcCalls[`${method}`])
-  .then(response => {
-
-  logEvents(response.data.result)
-    
-  })
-  .catch(error => {
-    console.error(error);
-  });
+  let response = await axios.post(url, rpcCalls[`${method}`])
+  return response;
 }
 
-let aBlockNumber = '0xc0f6c6';
-rpcCall();
+module.exports = { rpcCall }
 //fetch(process.env.BASE_RPC, options)
 
  // .then(response => console.log(response))
