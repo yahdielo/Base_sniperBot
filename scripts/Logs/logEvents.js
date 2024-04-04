@@ -23,7 +23,7 @@ const logEvents = (txObj) => {
         console.log('\n===============================');
         console.log('====  ',defi['' + txObj.to], '  ====');
 
-        if( defiContracts.selectors['' + select]){
+        if( defi.selectors['' + select]){
 
         console.log('====  ',defi.selectors['' + select], '       ====');
         console.log('=====================================================');
@@ -31,9 +31,13 @@ const logEvents = (txObj) => {
         console.log('TokenB:', '0x'+tokenB,'==');
         console.log('=====================================================');
         console.log('AmountA:',BigInt('0x'+aAmount), 'amountB:',BigInt('0x'+BAmount));// need to work out where to put the coma
-        } else {
+        } 
+        else {
             console.log('unknown selector');
         }
+    
+    } else {
+        console.log('brrrrrrrr')
     }
 }
 module.exports = { logEvents }

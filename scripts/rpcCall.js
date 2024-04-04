@@ -15,11 +15,12 @@ const tx = {
   'swap' : '0xd187f6488a469c3f5a21305baa2d78491f586d47a9a5357ebec0f8a17cd9e202'
 }
 
-async function getBlockNumber(){
+async function rpcCall(method){
 
-  axios.post(url, rpcCalls.blockNumber)
+  axios.post(url, rpcCalls[`${method}`])
   .then(response => {
-  console.log(response.data.result);
+
+  logEvents(response.data.result)
     
   })
   .catch(error => {
@@ -28,20 +29,7 @@ async function getBlockNumber(){
 }
 
 let aBlockNumber = '0xc0f6c6';
-async function getBlockTxCount(){
-  getBlockNumber();
-
-  axios.post(url, rpcCalls.getCount)
-  .then(response => {
-
-  console.log(response);
-    
-  })
-  .catch(error => {
-    console.error(error);
-  });
-}
-getBlockTxCount();
+rpcCall();
 //fetch(process.env.BASE_RPC, options)
 
  // .then(response => console.log(response))

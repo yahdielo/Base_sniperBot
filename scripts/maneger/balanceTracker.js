@@ -1,19 +1,21 @@
 const axios = require("axios");
-const { bLog } = require('./Logs/balanceLog');
-const { getAbi } = require('./getABI');
-const { defi } = require('./vars');
+const { bLog } = require('../Logs/balanceLog');
+const { getAbi } = require('../getABI');
+const { defi } = require('../vars');
+const { logEvents } = require('../Logs/logEvents')
 const { setMaxIdleHTTPParsers } = require("http");
 require('dotenv').config()
 
 const wallet = '0x49f2f071B1Ac90eD1DB1426EA01cA4C145c45d48';
 
+let tx = '0xfe3d1abc9d424c1d07906d6be2013a81415909d5b37ce07dee0347690b9ac45b'
 let getTokens = {//get all tokens own by wallet
     jsonrpc: "2.0",
-    method: "alchemy_getTokenBalances",
+    method: "eth_getTransactionByHash",
     headers: {
       "Content-Type": "application/json",
     },
-    params: [`${wallet}`],
+    params: [],//pass transaction hash
     id: 42,
 }
 
@@ -29,16 +31,12 @@ async function bTracker(){
 
     let result = response.data['result'];
     // object keys contractAddress and tokenBalance
-    let balance = result.tokenBalances;
+    //let balance = result.tokenBalances;
 
-    // Remove tokens with zero balance
-    for(let i = 0; i < balance.length; i++){
+    console.log(response.data.input)
+  
 
-      if(parseInt(balance[i].tokenBalance) != 0){
-
-        bLog(balance[i]);
-      }
-    }
+   
   })
   .catch(error => {
     console.error(error);

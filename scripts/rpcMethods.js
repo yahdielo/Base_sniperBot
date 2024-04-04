@@ -26,6 +26,15 @@ let rpcCalls = {//get all tokens own by wallet
       headers: {
         "Content-Type": "application/json",
       },
+    },
+    getTxByhash : {//get all tokens own by wallet
+      jsonrpc: "2.0",
+      method: "eth_getTransactionByHash",
+      headers: {
+        "Content-Type": "application/json",
+    },
+    params: [],//pass transaction hash when calling this method
+    id: 42,
     }
   } 
 

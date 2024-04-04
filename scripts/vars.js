@@ -19,7 +19,7 @@ const mferPair = '0xb08a99ab559e5456907278727a3b0d968c0a313b';
 const defi = {
     '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',//main contract for v2swaps
     '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',//not same contracts
-    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router002',//diferent versison - same abi works
+    '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//diferent versison - same abi works
 
     uniV2Router : { 
         1 : '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24',
@@ -30,7 +30,7 @@ const defi = {
         },
     },
     selectors : {
-        '0xe8e33700' : 'addLiquidity',
+        '0xe8e33700' : 'addLiquidity',// 0xe8e33700
       },
     tokens : { //currently have this tokens
         '0x4C674b318b27c4061Fc94660922f504a4db6AE79' : 'OZPC',
