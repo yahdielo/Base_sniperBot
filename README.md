@@ -15,7 +15,7 @@ we download the token abi , and get the total supply, ticker symbol, owner.
 *base deployment addresses
 https://docs.uniswap.org/contracts/v3/reference/deployments
  
-**dependecnies
+**dependencies
 
 
 -node
