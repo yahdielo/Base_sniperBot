@@ -9,6 +9,23 @@ let rpcCalls = {//get all tokens own by wallet
           "Content-Type": "application/json",
       }
     },
+    getBlockTxCount : {
+      "id": 1,
+        "jsonrpc": "2.0",
+        "method": "eth_getBlockTransactionCountByNumber",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        params : []//pass block number
+    },
+    getBlockByNumber : {
+      "id": 1,
+        "jsonrpc": "2.0",
+        "method": "eth_getBlockByNumber",
+        headers: {
+          "Content-Type": "application/json",
+        }, // the param jey value is added on the function call
+    },
     getCount : {
         "id": 1,
         "jsonrpc": "2.0",

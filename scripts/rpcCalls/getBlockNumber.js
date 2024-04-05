@@ -1,9 +1,10 @@
 const { rpcCall } = require('./rpcCall');
 
-async function getBlockNumber(){
+async function getBlockNumber(){ //will return number of the most recent block
 
     let blockNumber = await rpcCall('getBlockNumber');
-    console.log(blockNumber.data.result)
+    return blockNumber.data.result;
 
 }
+
 module.exports = { getBlockNumber }
