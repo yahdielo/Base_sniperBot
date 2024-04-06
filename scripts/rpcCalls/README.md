@@ -54,22 +54,27 @@ so i dinamically add the params key with the values in a list format.
 
 function body
 ```
-async function getBlockTxs(){
-    try{
+const axios = require("axios");
+const { rpcCalls } = require('./rpcMethods');
 
-        let blockNumber = await getBlockNumber(); // will return the number of the most recent block
-    
-        rpcCalls.getBlockByNumber.params = [`${blockNumber}`, true]; //dynamically add the params list
+const url = process.env.BASE_RPC;
 
-        let block = await rpcCall('getBlockByNumber')
-        // in block.data.result we find all the block info, hash, number, and transactions
+async function rpcCall(method){
 
-        let txs = block.data.result.transactions;
-        return txs;
+  try {
 
-    } catch(e){
-        console.log(e);
+    if (rpcCalls[`${method}`]){
+
+      let response = await axios.post(url, rpcCalls[`${method}`])
+      return response;
+
     }
+
+    console.log('wrong method')
+
+  } catch (e) {
+    console.log(e);
+  }
 }
 ```
 
