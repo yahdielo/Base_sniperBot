@@ -59,22 +59,22 @@ const { rpcCalls } = require('./rpcMethods');
 
 const url = process.env.BASE_RPC;
 
-async function rpcCall(method){
+async function getBlockTxs(){
+    try{
 
-  try {
+        let blockNumber = await getBlockNumber(); // will return the number of the most recent block
+    
+        rpcCalls.getBlockByNumber.params = [`${blockNumber}`, true]; //dynamically add the params list
 
-    if (rpcCalls[`${method}`]){
+        let block = await rpcCall('getBlockByNumber')
+        // in block.data.result we find all the block info, hash, number, and transactions
 
-      let response = await axios.post(url, rpcCalls[`${method}`])
-      return response;
+        let txs = block.data.result.transactions;
+        return txs;
 
+    } catch(e){
+        console.log(e);
     }
-
-    console.log('wrong method')
-
-  } catch (e) {
-    console.log(e);
-  }
 }
 ```
 
