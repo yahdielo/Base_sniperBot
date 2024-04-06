@@ -10,6 +10,13 @@
         {
             "language": "markdown",
             "source": [
+                "some tokens that make huge move to 100k %, should be worth exploring.\n- the initial liquidity, total supply and how much of it was in the pool\nthis is  are just a few \n- 0xe3086852a4b125803c815a158249ae468a3254ca mfers 1M % in a day\n- 0x2ac84b9e5f533ae2b00c3cbe0545cda55efc9b57 duck made 100K percent in a day\n    pool pair of duck on uniswapv3 - 0x46ef5f11a11ce163726447f996ed972a0323f932\n\n- 0x2b47557be5f6a39a69140a6f14131e96e1aacc67 BBoby 45k % in a day\n    pool pair og bboby - 0x3b18a2abcc8185c3422128a0cd2028db8cac3f62\n- 0xe1abd004250ac8d1f199421d647e01d094faa180 roost \n    pool pair uniswapv3 - 0x0dbbfaa224a15638486bd644daa63f843ce04ea5\n\nthis one made a 6 day run to around 66k%\n- https://www.dextools.io/app/en/base/pair-explorer/0xff5375bd65056dbe6119256fc3be2eb0ffa8a840?t=1712368342535\nthis 3 tokens are from uniswapv3"
+            ],
+            "outputs": []
+        },
+        {
+            "language": "markdown",
+            "source": [
                 ""
             ],
             "outputs": []
