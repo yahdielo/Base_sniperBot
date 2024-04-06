@@ -1,0 +1,11 @@
+{
+    "cells": [
+        {
+            "language": "markdown",
+            "source": [
+                "# Analisis \n## 1\none of the things is that as dex can be use by anyone in the world also any one can creat a token and a pool, the idea of this is to filter the best possible trades, saving me money not buying a thousand tokens , and increasing the chance of profits.\n\nIll first star by ones a pool is created  and is catch by the first part of this bot, we then will get the token abi,  to get info of the token like total supply, ticker and owner.\n\n## 2\nThe second step will be to pass the token pair to the uniswapFactory depending on being a v3 pool or v2 pool, wish will be detected by the spotter script. Pool contract usually have only 2 tokens, tokena/weth, i can re use the token trakcer function to get the balance or just ask the liquidity to the pool contract.\n\n> this is a function from the uniswapV2 pair contract\n\n- this function gets the reserve of a pair wish i can get price by reserve0 / reserve1 = price\n```\n function getReserves() public view returns (uint112 _reserve0, uint112 _reserve1, uint32 _blockTimestampLast) {\n        _reserve0 = reserve0;\n        _reserve1 = reserve1;\n        _blockTimestampLast = blockTimestampLast;\n    }\n\n```"
+            ],
+            "outputs": []
+        }
+    ]
+}
