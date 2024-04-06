@@ -54,10 +54,7 @@ so i dinamically add the params key with the values in a list format.
 
 function body
 ```
-const axios = require("axios");
 const { rpcCalls } = require('./rpcMethods');
-
-const url = process.env.BASE_RPC;
 
 async function getBlockTxs(){
     try{
