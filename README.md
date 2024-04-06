@@ -10,7 +10,7 @@ we download the token abi , and get the total supply, ticker symbol, owner.
 ### TODO
 > in the get abi or another function, call the uniswapFactory to get the pool supply, and compare the amount of token in the pool with the total supply, wish is the first filter to a good buy.
 
-![ flow chart](./assests/spottingToken.png)
+![ flow chart](./assets/spottingToken.png)
 
 *base deployment addresses
 https://docs.uniswap.org/contracts/v3/reference/deployments
@@ -18,3 +18,6 @@ https://docs.uniswap.org/contracts/v3/reference/deployments
 **dependencies
 -node
 -alchemy sdk
+
+
+explore this tokens 0x2ac84b9e5f533ae2b00c3cbe0545cda55efc9b57
