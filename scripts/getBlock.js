@@ -11,6 +11,9 @@ async function getBlockTxs(){
     rpcCalls.getBlockByNumber.params = [`${blockNumber}`, true]; //dynamically add the params list
 
     let block = await rpcCall('getBlockByNumber')
-    console.log(block.data)
+    // in block.data we find all the block info, hash, number, and transactions
+
+    let txs = block.data.result.transactions;
+    console.log(txs)
 }
 getBlockTxs();

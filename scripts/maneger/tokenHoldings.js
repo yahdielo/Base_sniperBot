@@ -1,4 +1,4 @@
-const { rpcCall } = require('../rpcCall');
+const { rpcCall } = require('../rpcCalls/rpcCall');
 const { logBalance } = require('../Logs/balanceLog');
 
 //@NOTE this module ask for the rpcCall getTokens wish retusn a big json object
