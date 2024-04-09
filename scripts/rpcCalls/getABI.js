@@ -24,22 +24,20 @@ const getAbi = async (address) => {
             let contract = new ethers.Contract(address, abi , signer);
             let symbol = await contract.symbol();
             let totalSupply = await contract.totalSupply()
-            fs.writeFile(`${symbol}.json`, abi, (e) => {
-                if (e){
-                    console.error(e);
-                }
-            })
-            console.log(`Token: ${symbol} abi added successfully`)
-            console.log('total suplly is', ethers.formatUnits(totalSupply))
+            //fs.writeFile(`${symbol}.json`, abi, (e) => {
+                //if (e){
+                   // console.error(e);
+                //}
+            //})
+            //let info = { 'symbol': symbol, 'supply': totalSupply}
+            //console.log(abi);
+            return { 'ticker' : `${symbol}`, 'supply': totalSupply};
 
         }
 
     } catch(err){
         console.log(err);
     }
-
-
-    // filter this 'Contract source code not verified' 
-    // console.log(abi)
 }
+//getAbi('0xf18958b476de2be17ab6da8d1337408f538b10aa');
 module.exports = { getAbi }

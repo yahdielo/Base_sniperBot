@@ -1,4 +1,3 @@
-const { builtinModules } = require("module")
 
 let rpcCalls = {//get all tokens own by wallet
     getBlockNumber : {
@@ -17,6 +16,14 @@ let rpcCalls = {//get all tokens own by wallet
           "Content-Type": "application/json",
         },
         params : []//pass block number
+    }, 
+    getBlockByHash : {
+      "id": 1,
+        "jsonrpc": "2.0",
+        "method": 'eth_getBlockByHash',
+        headers: {
+          'content-type': 'application/json'
+        },
     },
     getBlockByNumber : {
       "id": 1,
@@ -25,15 +32,6 @@ let rpcCalls = {//get all tokens own by wallet
         headers: {
           "Content-Type": "application/json",
         }, // the param jey value is added on the function call
-    },
-    getCount : {
-        "id": 1,
-        "jsonrpc": "2.0",
-        "method": "eth_getTransactionCount",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        params : ['latest']//pass block number
     },
     blockTxs : {
         "id": 1,
@@ -44,13 +42,12 @@ let rpcCalls = {//get all tokens own by wallet
           "Content-Type": "application/json",
         },
     },
-    getTxByhash : {//get all tokens own by wallet
+    getTxByHash : {//get all tokens own by wallet
         jsonrpc: "2.0",
         method: "eth_getTransactionByHash",
         headers: {
           "Content-Type": "application/json",
-      },
-      params: [],//pass transaction hash when calling this method
+      },//pass transaction hash when calling this method
       id: 42,
     },
     getTokens : {//get all tokens own by wallet

@@ -20,6 +20,7 @@ const defi = {
     '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad' : 'universalRouter',//main contract for v2swaps
     '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router02',//not same contracts
     '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//diferent versison - same abi works
+    '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6' : 'UniswapV2Factory', // handles creations of pools uniV2
 
     uniV2Router : { 
         1 : '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24',
@@ -30,7 +31,8 @@ const defi = {
         },
     },
     selectors : {
-        '0xe8e33700' : 'addLiquidity',// 0xe8e33700
+        '0xe8e33700' : 'addLiquidity',// erc20 /erc20
+        '0xf305d719' : 'addLiquidityETH' //eth to WETH / token
       },
     tokens : { //currently have this tokens
         '0x4C674b318b27c4061Fc94660922f504a4db6AE79' : 'OZPC',

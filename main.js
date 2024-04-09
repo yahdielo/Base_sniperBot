@@ -1,11 +1,8 @@
 //const { rpcCall } = require('./rpcCall');
-const { getTxByHash } = require('./scripts/rpcCalls/getTxByHash');
 const { logEvents } = require('./scripts/Logs/logEvents');
-const { getBlockNumber } = require('./scripts/rpcCalls/getBlockNumber');
 const { getBlockTxs } = require('./scripts/rpcCalls/getBlockTxs');
+const { getABI } = require('./scripts/rpcCalls/getABI');
 const { defi } = require('./scripts/vars');
-const { ConnectedLeadersRegionedRequest } = require('jito-ts/dist/gen/block-engine/searcher');
-
 
 //@ This is the main module of this bot
 // the first step is to scan new blocks for transaction to the uniswapv2Router
@@ -20,7 +17,8 @@ async function main(){
         for ( let i = 0; i < blockTxs.length; i++){
 
             if('uniswapV2Router02' == defi['' + blockTxs[i].to]){
-                logEvents(blockTxs[i]);
+
+                await logEvents(blockTxs[i]);
             }
         }
 
@@ -31,7 +29,8 @@ async function main(){
     //logEvents(tx);
 
 }
-const sleep = (delay) => new Promise((resolve) => setTimeout(resolve, delay))
+const sleep = (delay) => new Promise((resolve) => setTimeout(resolve, delay));
+
 main().catch((e) => {
     console.log(e);
 })

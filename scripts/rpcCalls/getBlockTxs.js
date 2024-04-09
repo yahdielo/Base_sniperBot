@@ -15,8 +15,7 @@ async function getBlockTxs(){
         // in block.data.result we find all the block info, hash, number, and transactions
 
         let txs = block.data.result.transactions;
-        console.log(txs)
-        return txs;
+        return txs; //restuns the list of transactions in the block
 
     } catch(e){
         console.log(e);

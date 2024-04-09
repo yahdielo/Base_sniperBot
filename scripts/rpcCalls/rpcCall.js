@@ -1,14 +1,7 @@
-
 const axios = require("axios");
 const { rpcCalls } = require('./rpcMethods');
 
 require('dotenv').config()
-
-
-const tx = { //this is text transaction
-  'addL' : '0xfe3d1abc9d424c1d07906d6be2013a81415909d5b37ce07dee0347690b9ac45b',
-  'swap' : '0xd187f6488a469c3f5a21305baa2d78491f586d47a9a5357ebec0f8a17cd9e202'
-}
 
 const url = process.env.BASE_RPC;
 //@DEV: this module makes a rpc call using the alchemy endpoint
@@ -18,6 +11,13 @@ const url = process.env.BASE_RPC;
 async function rpcCall(method){
 
   try {
+    let call =  {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "method": `eth_${method}`,
+      headers: {
+        "Content-Type": "application/json",
+    }}
 
     if (rpcCalls[`${method}`]){
 
