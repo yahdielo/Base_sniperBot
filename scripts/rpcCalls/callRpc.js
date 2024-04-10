@@ -44,8 +44,13 @@ class OP {
         let r = await this.call(["eth_getBlockByNumber", [number, true]]);
         return r.data.result; //retuns the block
     }
+    async getBlockByHash(blockHash){  
+        //get the most recent block Number in hex
+        let r = await this.call(["eth_getBlockByHash", [blockHash, true]]);
+        return r.data.result; //retuns the block
+    }
 
-    async getBlockTx(){ //this will return the recent block transactions
+    async getBlockTxs(){ //this will return the recent block transactions
         //by calling this method striagh you get the transaction of the most recnt block
         let number = await this.getBlockNumber();
         let block = await this.getBlockByNumber(number);
@@ -64,7 +69,7 @@ class OP {
 async function callClass(){
 
     let intance = new OP(process.env.BASE_RPC);
-    let ob = await intance.getTxByHash('0xf6ffbd3495dc157a7e591aeb2e782c017795364494df68889e4093f11857eb52');
+    let ob = await intance.getBlockByHash('0x287023ede3e864725a0b8932f72b9a1ead9a4e1b4e78ae620aad2dd3b693e0cd');
 
     console.log(ob);
 }
