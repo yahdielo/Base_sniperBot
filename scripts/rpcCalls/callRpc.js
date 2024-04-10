@@ -18,7 +18,9 @@ class OP {
     }
 
     async call(_method){
+    
         this.rpcMethod.method = _method;
+
         if(_method[1]){
             this.rpcMethod.method = _method[0];
             this.rpcMethod.params = _method[1];
@@ -50,12 +52,19 @@ class OP {
 
         return block.transactions;//list of transactions of the mos =t res=cent block
     }
+
+   
+    async getTxByHash(txHash){// returns a transaction by passing the hash as agument
+        let r = await this.call(["eth_getTransactionByHash", [txHash]]);
+        return r.data.result; //returns transaction object
+    }
 }
+
 
 async function callClass(){
 
     let intance = new OP(process.env.BASE_RPC);
-    let ob = await intance.getBlockTx();
+    let ob = await intance.getTxByHash('0xf6ffbd3495dc157a7e591aeb2e782c017795364494df68889e4093f11857eb52');
 
     console.log(ob);
 }
