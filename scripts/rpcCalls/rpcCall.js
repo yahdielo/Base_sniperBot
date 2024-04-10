@@ -1,36 +1,70 @@
 const axios = require("axios");
-const { rpcCalls } = require('./rpcMethods');
 
-require('dotenv').config()
 
-const url = process.env.BASE_RPC;
-//@DEV: this module makes a rpc call using the alchemy endpoint
-// this module is a reusable function wish gets call body of the rpcCalls object from rpcMethod.js
-// wish you mass the method as a string for example rpcCall('getBlockByNumber');
+class OP {
 
-async function rpcCall(method){
-
-  try {
-    let call =  {
-      "id": 1,
-      "jsonrpc": "2.0",
-      "method": `eth_${method}`,
-      headers: {
-        "Content-Type": "application/json",
-    }}
-
-    if (rpcCalls[`${method}`]){
-
-      let response = await axios.post(url, rpcCalls[`${method}`])
-      return response;
-
+    //Body of rpc request with axios
+    methodNames = ["eth_blockNumber"];
+    rpcMethod = {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": `${this.methodNames}`,
+        headers: {
+          "Content-Type": "application/json",
+      }
     }
 
-    console.log('wrong method')
+    constructor(endPoint){// rpovider endpoint 
 
-  } catch (e) {
-    console.log(e);
-  }
+        this.endPoint = endPoint;//example: https://base-mainnet.g.alchemy.com/v2/{apikey}
+    }
+
+    async call(_method){
+
+        this.rpcMethod.method = _method;
+
+        if(_method[1]){
+            this.rpcMethod.method = _method[0];
+            this.rpcMethod.params = _method[1];
+        }
+        else{
+            this.rpcMethod.method =_method[0];
+        }
+
+        let response = await axios.post(this.endPoint, this.rpcMethod);
+        return response
+    }
+
+    async getBlockNumber(){  
+        //get the most recent block Number in hex
+        let r = await this.call(["eth_blockNumber"]);
+        return r.data.result;
+    }
+
+    async getBlockByNumber(number){  
+        //get the most recent block Number in hex
+        let r = await this.call(["eth_getBlockByNumber", [number, true]]);
+        return r.data.result; //retuns the block
+    }
+    async getBlockByHash(blockHash){  
+        //get the most recent block Number in hex
+        let r = await this.call(["eth_getBlockByHash", [blockHash, true]]);
+        return r.data.result; //retuns the block
+    }
+
+    async getBlockTxs(){ //this will return the recent block transactions
+        //by calling this method striagh you get the transaction of the most recnt block
+        let number = await this.getBlockNumber();
+        let block = await this.getBlockByNumber(number);
+
+        return block.transactions;//list of transactions of the mos =t res=cent block
+    }
+
+   
+    async getTxByHash(txHash){// returns a transaction by passing the hash as agument
+        let r = await this.call(["eth_getTransactionByHash", [txHash]]);
+        return r.data.result; //returns transaction object
+    }
 }
 
-module.exports = { rpcCall }
+module.exports = { OP }
