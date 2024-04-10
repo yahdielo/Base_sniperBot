@@ -65,6 +65,20 @@ class OP {
         let r = await this.call(["eth_getTransactionByHash", [txHash]]);
         return r.data.result; //returns transaction object
     }
+    
+    async getTokens(walletAddress){// get all ERC own by wallet
+        let r = await this.call(["alchemy_getTokenBalances", [walletAddress]]);
+    
+        let tokens = r.data.result.tokenBalances;
+        let list = [];
+
+        for(let i = 0; i < tokens.length; i++){
+            if(parseInt(tokens[i].tokenBalance) != 0){
+                list.push(tokens[i])
+            }
+        }
+        return list; //returns list of tokens
+    }
 }
 
 module.exports = { OP }

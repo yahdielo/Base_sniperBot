@@ -1,7 +1,7 @@
 
 const { defi }= require('../vars');
 const { ethers } = require('ethers')
-const { getAbi } = require('../rpcCalls/getABI');
+const { getAbi } = require('../getABI');
 require('dotenv').config();
 
 const logEvents = async (txObj) => {
