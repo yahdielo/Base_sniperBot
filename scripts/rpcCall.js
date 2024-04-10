@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { defi } = require('./vars');
 
 
 class OP {
@@ -26,6 +27,9 @@ class OP {
         if(_method[1]){
             this.rpcMethod.method = _method[0];
             this.rpcMethod.params = _method[1];
+        }
+        else if(_method.length > 2){
+
         }
         else{
             this.rpcMethod.method =_method[0];
@@ -57,7 +61,7 @@ class OP {
         let number = await this.getBlockNumber();
         let block = await this.getBlockByNumber(number);
 
-        return block.transactions;//list of transactions of the mos =t res=cent block
+        return block.transactions;//list of transactions of the most rescent block
     }
 
    
@@ -78,6 +82,55 @@ class OP {
             }
         }
         return list; //returns list of tokens
+    }
+
+    async badActor(txObj){ 
+        //the idea is to get atleast 1 day woth of blocks  around  50k blocks 
+        //and scan for liquidity salmonela patten on the token deployer
+
+        /** this is the pattern we want to look for, add then remove */
+        //'0x02751cec' : 'removeLiquidityETH'
+        //'0xf305d719' : 'addLiquidityETH' 
+        /** as we scan the block from back to resent we get the real sequence of the executions */
+
+        //get the block number and create a list in acending order of blockNumber - 50k
+        //and call getBlock by number and scan transaction with
+        // from: deployer to: uniswapV2
+
+        let count = 0; //count the add and remove liquidity, if it get to 4 is a bad actor
+        let deployer = txObj.from;
+
+        let blockNumberList = [];
+
+        let start = parseInt(txObj.blockNumber) - 50000;
+
+        
+        for (let i = start; i < blockNumber; i++){
+
+            let r = await this.call(["eth_getBlockByNumber", [thi.toHex(i), true]]);
+            let txList = r.transactions; //list of transaction of taht block
+
+            for(let j = tx.length; j > 0; j--){// iterate in btransaction list
+                if('uniswapV2Router02' == defi['' + txList[j].to] && txList[j].from == deployer){
+
+                    let funcSelector = txList[j].input;
+                    if('addLiquidityETH' == defi['' + funcSelector] || 'removeLiquidityETH' == defi['' + funcSelector]){
+                        count ++;
+
+                        if ( count ==  4){
+                            return true;
+                        }
+
+                    }
+
+                }
+
+            }
+        }
+    }
+
+    toHex(number){
+        return '0x' + number.toString(16);
     }
 }
 
