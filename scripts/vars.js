@@ -32,8 +32,8 @@ const defi = {
     },
     selectors : {
         '0xe8e33700' : 'addLiquidity',// erc20 /erc20
-        '0xf305d719' : 'addLiquidityETH' //eth to WETH / token
-      },
+        '0xf305d719' : 'addLiquidityETH', //eth to WETH / token
+        '0x02751cec' : 'removeLiquidityETH'      },
     tokens : { //currently have this tokens
         '0x4C674b318b27c4061Fc94660922f504a4db6AE79' : 'OZPC',
         '0x91337a62FaE969e2BcaDeb5B86E6874EbC117286' : 'wif (dogwithbluehat)',
