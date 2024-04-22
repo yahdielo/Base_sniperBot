@@ -5,7 +5,7 @@ const { defi } = require('./vars');
 class OP {
 
     //Body of rpc request with axios
-    methodNames = ["eth_blockNumber"];
+    methodNames = [];
     rpcMethod = {
         "id": 1,
         "jsonrpc": "2.0",
@@ -27,9 +27,6 @@ class OP {
         if(_method[1]){
             this.rpcMethod.method = _method[0];
             this.rpcMethod.params = _method[1];
-        }
-        else if(_method.length > 2){
-
         }
         else{
             this.rpcMethod.method =_method[0];
@@ -84,7 +81,17 @@ class OP {
         return list; //returns list of tokens
     }
 
-    async badActor(txObj){ 
+    async getWalletEthTxHistory(address){
+        //
+        let bNumber =  parseInt(await this.getBlockNumber()) - 300
+        let r = await this.call(["alchemy_getAssetTransfers", [{'fromBlock': '0x0', 
+                                    'toAddress': address, 
+                                    category: ["external"]}]]);
+        return r.data.result.transfers
+
+    }
+
+    async badActor(txObj){ /**not work yet */
         //the idea is to get atleast 1 day woth of blocks  around  50k blocks 
         //and scan for liquidity salmonela patten on the token deployer
 
@@ -100,25 +107,25 @@ class OP {
         let count = 0; //count the add and remove liquidity, if it get to 4 is a bad actor
         let deployer = txObj.from;
 
-        let blockNumberList = [];
-
-        let start = parseInt(txObj.blockNumber) - 50000;
+        let start = parseInt(txObj.blockNumber) - 325;
 
         
-        for (let i = start; i < blockNumber; i++){
+        for (let i = start; i < txObj.blockNumber; i++){
+            console.log('blockNumber: ',i);
 
-            let r = await this.call(["eth_getBlockByNumber", [thi.toHex(i), true]]);
-            let txList = r.transactions; //list of transaction of taht block
+            let r = await this.call(["eth_getBlockByNumber", [this.toHex(i), true]]);
 
-            for(let j = tx.length; j > 0; j--){// iterate in btransaction list
+            let txList = r.data.result.transactions; //list of transaction of taht block
+            console.log('tx length',txList.length)
+
+            for(let j = 0; j < txList.length; j++){// iterate in btransaction list
                 if('uniswapV2Router02' == defi['' + txList[j].to] && txList[j].from == deployer){
-
-                    let funcSelector = txList[j].input;
-                    if('addLiquidityETH' == defi['' + funcSelector] || 'removeLiquidityETH' == defi['' + funcSelector]){
+                    let funcSelector = txList[j].input.slice(0, 10);
+                    if('addLiquidityETH' == defi.selectors['' + funcSelector] || 'removeLiquidityETH' == defi.selectors['' + funcSelector]){
                         count ++;
 
                         if ( count ==  4){
-                            return true;
+                            return count;
                         }
 
                     }
@@ -129,8 +136,9 @@ class OP {
         }
     }
 
-    toHex(number){
-        return '0x' + number.toString(16);
+    toHex(number){//convert in to hex
+
+        return number.toString(16);
     }
 }
 
