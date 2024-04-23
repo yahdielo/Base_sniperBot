@@ -93,8 +93,6 @@ class OP {
     async badActor(txObjList){ 
         /**this function takes a list of transaction Objects from getWalletTxHistory */
 
-        let badActions = 0
-
         let acts = { //this covers addL with eth, and remove with permit and remove with out permit
                      '0xded9382a' : 'removeL',
                      '0xf305d719' : 'addL',
@@ -104,24 +102,28 @@ class OP {
 
         /** if list is bigger than 5 txs then look for add and remove patter */
         if (txObjList.length > 3){
-    
+
+            let badActions = 0
+
             //iterate in the list and get transaction by hash, and check the selectors
             for ( let i = 0; i < txObjList.length; i++){
-                
-                let tx = await this.getTxByHash(txObjList[i].hash)
-                let selector = tx.input.slice(0,10)
 
+                let tx = await this.getTxByHash(txObjList[i].hash) //get the transaction obj fro the rpc
+                let selector = tx.input.slice(0,10) //slice the first 8 bytes of the input / call data
+
+                //check if the selector match addL or removeL selector from uniV2Factory
                 if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
+
                     badActions++;
 
-                    if(badActions == 4){
+                    if(badActions == 2){
                         return true //true means is bad actor
                     }
                 }
+            }
         }
         /** txs count less than 3 investigate sender of first  eth transaction for the liquidity salmonela pattern */
-
-        }
+        return false
         
     }
 
