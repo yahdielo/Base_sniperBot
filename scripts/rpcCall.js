@@ -101,18 +101,16 @@ class OP {
                      '0x02751cec' : 'removeL'
                     } //need to ad more variants
 
-        console.log('before loop')
+
         /** if list is bigger than 5 txs then look for add and remove patter */
         if (txObjList.length > 3){
-            console.log(txObjList.length)
-
+    
             //iterate in the list and get transaction by hash, and check the selectors
             for ( let i = 0; i < txObjList.length; i++){
                 
                 let tx = await this.getTxByHash(txObjList[i].hash)
                 let selector = tx.input.slice(0,10)
 
-                console.log(selector)
                 if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
                     badActions++;
 
