@@ -81,59 +81,50 @@ class OP {
         return list; //returns list of tokens
     }
 
-    async getWalletEthTxHistory(address){
-        //
-        let bNumber =  parseInt(await this.getBlockNumber()) - 300
+    async getWalletTxHistory(address){
+        /** get all ERC20 and ETH external tranfer of a wallet and  */
+
         let r = await this.call(["alchemy_getAssetTransfers", [{'fromBlock': '0x0', 
                                     'toAddress': address, 
-                                    category: ["external"]}]]);
-        return r.data.result.transfers
-
+                                    category: ["external", "erc20"]}]]);
+        return r.data.result.transfers //returns a list of all the txsObjects
     }
 
-    async badActor(txObj){ /**not work yet */
-        //the idea is to get atleast 1 day woth of blocks  around  50k blocks 
-        //and scan for liquidity salmonela patten on the token deployer
+    async badActor(txObjList){ 
+        /**this function takes a list of transaction Objects from getWalletTxHistory */
 
-        /** this is the pattern we want to look for, add then remove */
-        //'0x02751cec' : 'removeLiquidityETH'
-        //'0xf305d719' : 'addLiquidityETH' 
-        /** as we scan the block from back to resent we get the real sequence of the executions */
+        let badActions = 0
 
-        //get the block number and create a list in acending order of blockNumber - 50k
-        //and call getBlock by number and scan transaction with
-        // from: deployer to: uniswapV2
+        let acts = { //this covers addL with eth, and remove with permit and remove with out permit
+                     '0xded9382a' : 'removeL',
+                     '0xf305d719' : 'addL',
+                     '0x02751cec' : 'removeL'
+                    } //need to ad more variants
 
-        let count = 0; //count the add and remove liquidity, if it get to 4 is a bad actor
-        let deployer = txObj.from;
+        console.log('before loop')
+        /** if list is bigger than 5 txs then look for add and remove patter */
+        if (txObjList.length > 3){
+            console.log(txObjList.length)
 
-        let start = parseInt(txObj.blockNumber) - 325;
+            //iterate in the list and get transaction by hash, and check the selectors
+            for ( let i = 0; i < txObjList.length; i++){
+                
+                let tx = await this.getTxByHash(txObjList[i].hash)
+                let selector = tx.input.slice(0,10)
 
-        
-        for (let i = start; i < txObj.blockNumber; i++){
-            console.log('blockNumber: ',i);
+                console.log(selector)
+                if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
+                    badActions++;
 
-            let r = await this.call(["eth_getBlockByNumber", [this.toHex(i), true]]);
-
-            let txList = r.data.result.transactions; //list of transaction of taht block
-            console.log('tx length',txList.length)
-
-            for(let j = 0; j < txList.length; j++){// iterate in btransaction list
-                if('uniswapV2Router02' == defi['' + txList[j].to] && txList[j].from == deployer){
-                    let funcSelector = txList[j].input.slice(0, 10);
-                    if('addLiquidityETH' == defi.selectors['' + funcSelector] || 'removeLiquidityETH' == defi.selectors['' + funcSelector]){
-                        count ++;
-
-                        if ( count ==  4){
-                            return count;
-                        }
-
+                    if(badActions == 4){
+                        return true //true means is bad actor
                     }
-
                 }
-
-            }
         }
+        /** txs count less than 3 investigate sender of first  eth transaction for the liquidity salmonela pattern */
+
+        }
+        
     }
 
     toHex(number){//convert in to hex
