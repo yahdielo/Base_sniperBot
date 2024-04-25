@@ -26,16 +26,28 @@ const factAbi = require('../ABIs/v2FactoryABI.json')
 const factoryAdd = defi.uniswapv2Factory
 const factory = new ethers.Contract(factoryAdd, factAbi, signer)
 
-async function swapv2(){
+//pool contract intance
+//tokens
+let luna = '0xfF6825c6D524448AA53d9AFeeF2a6e208D35eF09'
+let weth = '0x4200000000000000000000000000000000000006';
 
-    let luna = '0x2a088001afeff9c51e756ce1c934a9c7d0a7145c'
-    let weth = '0x4200000000000000000000000000000000000006';
+async function swapv2(token0, token1){
 
     //confirm pair exisit
     // function getPair(address tokenA, address tokenB) external view returns (address pair);
-    let pairAddress = await factory.getPair(weth, luna);
+    let pairAddress = await factory.getPair(token0, token1);
     console.log(pairAddress)
 
-    //swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
+    //pool contract intance]
+    let poolAbi = require('../ABIs/uniswapv2Pair.json')
+    let poolContract = new ethers.Contract(pairAddress, poolAbi, signer)
+    let lq = await poolContract.getReserves() //element 0 is weth
+    let lq1 = ethers.formatUnits(lq[0])
+
+    //if weth liquidity is less than a ETH probably not a good idea to buy
+    if(lq1 < 1)
+    {
+        return
+    }
 }
-swapv2()
+swapv2(weth,luna)
