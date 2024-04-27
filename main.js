@@ -14,24 +14,33 @@ const rpc = new OP(provider);
 async function main(){
     
     while(true){
-        //list of transaction in the block
+        //list of all transaction in the block
         let blockTxs = await rpc.getBlockTxs();
     
+        //loop inside all transaction to find the ones directed to uniswapV2
         for ( let i = 0; i < blockTxs.length; i++){
 
+            //if a transaction to key matchs uniswapRouter02 will check the function is calling
             if('uniswapV2Router02' == defi['' + blockTxs[i].to]){
 
+                //get the name of the function sender calling by slicing the first 9 bytes of the call data
                 let selector = blockTxs[i].input.slice(0,10)
     
+                //if the function selector matchs addLiquidityETH probaly a new pool is being created
                 if('addLiquidityETH' == defi.selectors['' + selector]){
 
-                    /** get Transaction history from the LP provider and inspect for badActions */
+                    //to protect ourself from bad actions like liquidity salmonela we investigate the deplloyer assuming is the person adding the LQ
+                    // get Transaction history from the LP provider and inspect for badActions 
+                    //check the rpccalls class to examine the code of this methods
                     let txList = await rpc.getWalletTxHistory(blockTxs[i].from)
                     let isBadActor = await rpc.badActor(txList)
 
                     //console.log the token with the bad actory red flag
                     if (isBadActor == true){
                         console.log('*******BAD ACTOR********')
+                    }
+                    else {
+                        /** in here we gonna add all the logic of buying the token */
                     }
                 }
                 else{
