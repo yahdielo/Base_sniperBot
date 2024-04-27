@@ -99,11 +99,11 @@ class OP {
                      '0x02751cec' : 'removeL'
                     } //need to ad more variants
 
+        //count bad actions
+        let badActions = 0
 
         /** if list is bigger than 5 txs then look for add and remove patter */
         if (txObjList.length > 3){
-
-            let badActions = 0
 
             //iterate in the list and get transaction by hash, and check the selectors
             for ( let i = 0; i < txObjList.length; i++){
