@@ -121,6 +121,35 @@ class OP {
                     }
                 }
             }
+        }else {
+            //the index 0 of ghe list is always the first transaction recieve
+            //if the deployer only has 3 external transactions investigate the sender of the fisr eth transaction
+
+            //call the transaction history of the sender of the txObjList[0]
+            let historyList = await this.getWalletTxHistory(txObjList[0].from)
+
+            //assuming this addres has many transaction cheking 10 is good to see the LQ salmonela pattern
+            let count = 10 
+
+            //iterate in the list and get transaction by hash, and check the selectors
+            for ( let i = 0; i < historyList.length; i++){
+
+                let tx = await this.getTxByHash(txObjList[i].hash) //get the transaction obj fro the rpc
+                let selector = tx.input.slice(0,10) //slice the first 8 bytes of the input / call data
+
+                //check if the selector match addL or removeL selector from uniV2Factory
+                if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
+
+                    badActions++;
+
+                    if(badActions == 2){
+                        return true //true means is bad actor
+                    }
+                }
+                if( i == count){
+                    return false //not bad actor
+                }
+            }
         }
         /** txs count less than 3 investigate sender of first  eth transaction for the liquidity salmonela pattern */
         return false
