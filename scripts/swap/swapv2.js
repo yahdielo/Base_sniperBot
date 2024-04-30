@@ -56,12 +56,15 @@ async function buyTokenWithEthV2(token){
         // function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
     
         let price = wethLQ / tokenLQ
+        console.log(price.toFixed(18))
         let toBuy = 0.0001 //amount of ether to buy
 
         let out = toBuy / price
-        out.toFixed(18)
     
-        let amountOutmin = ethers.parseUnits(out)
+        let amountOut = ethers.parseUnits(out+'', 18)
+        console.log(amountOut)
+        let amountOutmin = ethers.parseUnits('0', 18)
+        console.log(ethers.formatUnits(amountOutmin, 18))
         let path = [weth,token]
         const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
 
@@ -77,9 +80,9 @@ async function buyTokenWithEthV2(token){
          */
 
         //initialize the swap
-        /***/
+        /**/
         let tx = await router.swapExactETHForTokens(amountOutmin, path, signer.address, deadline, 
-            { value : ethers.parseEther('0.0001'), //vaue is hard coded to around $10
+            { value : ethers.parseEther('0.001'), //vaue is hard coded to around $10
             gasLimit: 300000}) //in the future i can make gas dinamyc
 
         //wait for transaction completion
@@ -90,9 +93,4 @@ async function buyTokenWithEthV2(token){
         
     }
 }
-buyTokenWithEthV2('0x646949a75efc6bcc827232026eb48cb1ad79b387')
-
-//conpre un token popcat '0x9ad7553fd195840ebb86b7ee548697333c3e115a65874a22fd4f410082a8df4f', price 0.00004176 in eth
-
-
-//compre mew token 
+buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
