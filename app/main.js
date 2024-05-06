@@ -1,6 +1,9 @@
 
 const { logEvents } = require('../scripts/Logs/logEvents');
 const { sleep } = require('../scripts/sleep');
+const { tokenInfo } = require('../scripts/tokenInfo');
+const { badActor } = require('../scripts/badActor')
+const { buyTokenWithEthV2 } = require('../scripts/swap/swapv2')
 const { OP } = require('../scripts/rpcCall');
 const { defi } = require('../scripts/vars');
 
@@ -29,30 +32,31 @@ async function main(){
                 //if the function selector matchs addLiquidityETH probaly a new pool is being created
                 if('addLiquidityETH' == defi.selectors['' + selector]){
 
-                    //to protect ourself from bad actions like liquidity salmonela we investigate the deplloyer assuming is the person adding the LQ
-                    // get Transaction history from the LP provider and inspect for badActions 
-                    let txList = await rpc.getWalletTxHistory(blockTxs[i].from)
-                    let isBadActor = await rpc.badActor(txList)//check the rpccalls class to examine the code of this methods
+                    //get token address from call data
+                    let Address =  blockTxs[i].input.slice(34, 74);
+                    let address = '0x'+Address
 
-                    //console.log the token with the bad actory red flag
-                    if (isBadActor == true){
-                        console.log('*******BAD ACTOR********\n',blockTxs[i].from)
+                    /** security checks*/
+                    let isVerify = await tokenInfo(address)// retusn false if contract is no verify
+                    let badActs = await badActor(blockTxs[i].from)
+
+                    if(badActs == true || isVerify == false){
+                        console.log('*************BAD ACTOR************')
                     }
-                    else {
-                        /** in here we gonna add all the logic of buying the token */
+
+                    else{
+                        
+                        await logEvents(blockTxs[i]);
+                        //await buyTokenWithEthV2(address)
                     }
                 }
-                else{
-                    await logEvents(blockTxs[i]);
-                }
+               }
             }
+            await sleep(2000);
         }
-        //console.log(blockTxs.to);
-        await sleep(2000);
     }
 
     //logEvents(tx);
-}
 
 main().catch((e) => {
     console.log(e);

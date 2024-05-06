@@ -24,7 +24,12 @@ const router = new ethers.Contract(router02Add, abi, signer)
 //weth address
 let weth = '0x4200000000000000000000000000000000000006'
 
-async function sellToken(tokenAddress, amounToSell, decimals){
+async function sellToken(tradeObj){
+
+    let tokenAddress = tradeObj['tokenAddress']
+    let amounToSell = tradeObj['amounToSell']
+    let decimals = tradeObj['decimals']
+    let lote = tradeObj['lote']
 
     //let _amountin = ethers.formatUnits(amountin,  decimals) //decode the hex value
     let amountIn = ethers.parseUnits(amounToSell, decimals) //convert to big int
@@ -32,7 +37,7 @@ async function sellToken(tokenAddress, amounToSell, decimals){
     //amount eth to get back now is hard coded, have to make it dynamic
 
     //@NOTE: dynaically change the amount min to recieve
-    let amountOutMin = ethers.parseUnits('0', 18)
+    let amountOutMin = ethers.parseUnits(lote, 18)
     let path = [tokenAddress,weth]
 
     const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes

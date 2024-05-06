@@ -1,7 +1,7 @@
 
 const { defi }= require('../vars');
 const { ethers } = require('ethers')
-const { getAbi } = require('../getABI');
+const { tokenInfo } = require('../tokenInfo');
 require('dotenv').config();
 
 const logEvents = async (txObj) => {
@@ -36,7 +36,7 @@ const logEvents = async (txObj) => {
     else if ('addLiquidityETH' == defi.selectors['' + select]){
 
         let address = '0x'+ tokenA;
-        let info = await getAbi(address);
+        let info = await tokenInfo(address);
 
         let amountTokenIn = '0x'+txObj.input.slice(74, 74+64);
         amountTokenIn = ethers.formatUnits(amountTokenIn) * 1; //pare to int

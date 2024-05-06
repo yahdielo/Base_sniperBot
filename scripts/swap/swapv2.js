@@ -1,5 +1,6 @@
 const { ethers} = require('ethers')
 const { defi } = require('../vars')
+const { save } = require('../save')
 require('dotenv').config()
 /** this module is to swap tokens from the uniswapv2 router02 */
 
@@ -28,69 +29,84 @@ let weth = '0x4200000000000000000000000000000000000006'
 
 let poolAbi = require('../ABIs/uniswapv2Pair.json')
 
-async function buyTokenWithEthV2(token){
 
+async function pairInfo(tokenAddress){
     //token contract intance to get token decimal
-    let tokenContract = new ethers.Contract(token, tokenAbi, signer)
+    let tokenContract = new ethers.Contract(tokenAddress, tokenAbi, signer)
     let decimals = await tokenContract.decimals();
 
     //confirm pair exisit
     // function getPair(address tokenA, address tokenB) external view returns (address pair);
-    let pairAddress = await factory.getPair(weth,token);
+    let pairAddress = await factory.getPair(weth,tokenAddress);
 
     //pool contract intance]
     let poolContract = new ethers.Contract(pairAddress, poolAbi, signer)
     let [wethLq, tokenLq] = await poolContract.getReserves() //element 0 is weth
 
-    let wethLQ = ethers.formatUnits(wethLq) 
-    let tokenLQ = ethers.formatUnits(tokenLq, decimals) //ill have to dynamically add the decimals
-    console.log(wethLQ, tokenLQ)
-
-    //if weth liquidity is less than a ETH probably not a good idea to buy
-    if(wethLQ < 0.3) //around 1k
-    {
-        console.log(wethLQ)
+    if(wethLq < 0.4){
         console.log('liquidity to low')
         return
-    }else {
-        // function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
-    
-        let price = wethLQ / tokenLQ
-        console.log(price.toFixed(18))
-        let toBuy = 0.0001 //amount of ether to buy
-
-        let out = toBuy / price
-    
-        let amountOut = ethers.parseUnits(out+'', 18)
-        console.log(amountOut)
-        let amountOutmin = ethers.parseUnits('0', 18)
-        console.log(ethers.formatUnits(amountOutmin, 18))
-        let path = [weth,token]
-        const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
-
-        /**
-        //weth contrtact instance
-        //const wethAbi = require('../ABIs/WETHABI.json')
-        //let WETH = new ethers.Contract(weth, wethAbi, signer);
-
-        //approve router to spend Weth on my behalf
-        //let approve = await WETH.approve(router02Add, ethers.parseUnits('10000', 18))
-        //await approve.wait()
-        //console.log('weth to router spending approve',approve.hash)
-         */
-
-        //initialize the swap
-        /**/
-        let tx = await router.swapExactETHForTokens(amountOutmin, path, signer.address, deadline, 
-            { value : ethers.parseEther('0.001'), //vaue is hard coded to around $10
-            gasLimit: 300000}) //in the future i can make gas dinamyc
-
-        //wait for transaction completion
-        await tx.wait()
-
-        console.log('compare to actual amount bougth',ethers.formatUnits(amountOutmin, 18))
-        console.log('transaction completed\n',tx.hash)
-        
     }
+
+    //format big ints to get price
+    let wethLQ = ethers.formatUnits(wethLq) 
+    let tokenLQ = ethers.formatUnits(tokenLq, decimals) //dynamically add the decimals
+   
+    let price = wethLQ / tokenLQ
+    //price:string, decimals: number, address: string
+    return [price.toFixed(18), pairAddress ]
 }
-buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
+
+async function buyTokenWithEthV2(tokenAddress){
+  
+    let [liquidity, pairAddress] = await pairInfo(tokenAddress)
+
+    if(!liquidity){ //if lq to low dont buy
+        return
+    }
+    let amountOutmin = ethers.parseUnits('0')//format the amounts
+    console.log(ethers.formatUnits(amountOutmin))
+
+    let path = [weth,tokenAddress] //swapping path, from weth to token
+    const deadline = Math.floor(Date.now() / 1000) + 60; // Deadline in 1 minutes
+
+    /** 
+    //weth contrtact instance
+    //const wethAbi = require('../ABIs/WETHABI.json')
+    //let WETH = new ethers.Contract(weth, wethAbi, signer);
+
+    //approve router to spend Weth on my behalf
+    //let approve = await WETH.approve(router02Add, ethers.parseUnits('10000', 18))
+    //await approve.wait()
+    //console.log('weth to router spending approve',approve.hash)
+        */
+
+    //initialize the swap
+    /**/
+    let tx = await router.swapExactETHForTokens(amountOutmin, //The minimum amount of output tokens that must be received for the transaction not to revert.
+                                                path, 
+                                                signer.address, //Recipient of the output tokens.
+                                                deadline, //Unix timestamp after which the transaction will revert.
+                    { value : ethers.parseEther('0.0016'), //vaue is hard coded to around $10
+                    gasLimit: 300000}) //in the future i can make gas dinamyc
+
+    //wait for transaction completion
+    await tx.wait()
+
+    console.log('compare to actual amount bougth',ethers.formatUnits(amountOutmin, 18))
+    console.log('transaction completed\n',tx.hash)
+
+    let priceAfter = await pairInfo(tokenAddress) //to get the price after execution 
+    
+    let obj = {
+        'buyPrice' : priceAfter[0].toString(),
+        'lote' : '0.0016',
+        'poolAddress' : pairAddress.toString(),
+        'txHash' : tx.hash.toString(),
+        'status' : 'open'
+    }
+    save(tokenAddress, obj)
+}
+//buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
+module.exports = { buyTokenWithEthV2 }
+

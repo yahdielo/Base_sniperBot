@@ -39,8 +39,8 @@ async function sellToken(token){
     let decimal = await tokenContract.decimals();
     let decimals = Number(decimal) //Number() to conver bigInt to number
 
-    //let _amountin = ethers.formatUnits(amountin,  decimals) //decode the hex value
-    let amountIn = ethers.parseUnits( '167841698', decimals) //convert to big int
+    //tokens amount to sell
+    let amountIn = ethers.parseUnits( '39388000', decimals) //convert to big int
 
     //amount eth to get back now is hard coded, have to make it dynamic
     let amountOutMin = ethers.parseUnits('0', 18)//is set to get a min of 10% in return
@@ -63,4 +63,5 @@ async function sellToken(token){
     await tx.wait()
     console.log('transaction hash',tx.hash)
 }
-sellToken('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
+sellToken('0xfd2c1458e6afb14323bfded354c9fc8a1752b433')
+module.exports = { sellToken }

@@ -21,19 +21,18 @@ class OP {
     }
 
     async call(_method){
+        
+            this.rpcMethod.method = _method;
+            if(_method[1]){
+                this.rpcMethod.method = _method[0];
+                this.rpcMethod.params = _method[1];
+            }
+            else{
+                this.rpcMethod.method =_method[0];
+            }
+                let response = await axios.post(this.endPoint, this.rpcMethod);
+                return response
 
-        this.rpcMethod.method = _method;
-
-        if(_method[1]){
-            this.rpcMethod.method = _method[0];
-            this.rpcMethod.params = _method[1];
-        }
-        else{
-            this.rpcMethod.method =_method[0];
-        }
-
-        let response = await axios.post(this.endPoint, this.rpcMethod);
-        return response
     }
 
     async getBlockNumber(){  
@@ -67,35 +66,32 @@ class OP {
         return r.data.result; //returns transaction object
     }
     
-    async getTokens(walletAddress){// get all ERC own by wallet
+    async getTokensList(walletAddress){// get all ERC own by wallet
         let r = await this.call(["alchemy_getTokenBalances", [walletAddress]]);
-    
+
+        /** */
         let tokens = r.data.result.tokenBalances;
         let list = [];
 
         for(let i = 0; i < tokens.length; i++){
-            if(parseInt(tokens[i].tokenBalance) != 0){
+            if(parseInt(tokens[i].tokenBalance) != 0){ //filter balances with 0
                 list.push(tokens[i])
             }
         }
         return list; //returns list of tokens
     }
-    async  getTokenBalance(tokenAddress){
+
+    async  getTokenBalance(tokenList, tokenAddress){
         /**
          * This module will return the balance of the token
          * for the sell swap
          */
-        const wallet = '0x49f2f071B1Ac90eD1DB1426EA01cA4C145c45d48';
+        for(let i = 0; i < tokenList.length; i++){
     
-        //get list of tokens owned by my wallet
-        const tokens = await this.getTokens(wallet);//this method returns a list of tokens owned
-        
-        for(let i = 0; i < tokens.length; i++){
-    
-            if(tokenAddress == tokens[i].contractAddress){
+            if(tokenAddress == tokenList[i].contractAddress){
                
                 //return the amount of the token needs to be formated on the caller function
-                return tokens[i].tokenBalance
+                return tokenList[i].tokenBalance
             }
         }
         console.log('not found')
@@ -105,9 +101,9 @@ class OP {
     async getWalletTxHistory(address){
         /** get all ERC20 and ETH external tranfer of a wallet and  */
 
-        let r = await this.call(["alchemy_getAssetTransfers", [{'fromBlock': '0x0', 
-                                    'toAddress': address, 
-                                    category: ["external", "erc20"]}]]);
+        let r = await this.call(["alchemy_getAssetTransfers", 
+                                [{'fromBlock': '0x0', 'toAddress': address, 
+                                category: ["external", "erc20"]}]]);
         return r.data.result.transfers //returns a list of all the txsObjects
     }
 
@@ -124,7 +120,7 @@ class OP {
         let badActions = 0
 
         //if list is bigger than 5 txs then look for add and remove patter
-        if (txObjList.length > 3){
+        if (txObjList.length > 5){
             
             //iterate in the list and get transaction by hash, and check the selectors
             for ( let i = 0; i < txObjList.length; i++){
@@ -149,45 +145,48 @@ class OP {
              * 0x4CEa5DA07f91B0Eec679CB68870F943c2f58C6e2
              * 0x45C45053e145d46Ac0A067fE021b6ADa11D00955
              * this addresses go 1 layer deeper 
-             * 
-             * @DEV:
-             * if the transaction history of the onw adding the lQ is less than 3
-             * is probably a new wallet, so we dive in in to the sender of that first eth transaction
-             * with is use to pay for the rc20 token deployment and so on
-             * @noteice
-             * CASE 1: some times the sender of that firt eth has no transaction means this accaunt/
-             * was loaded from ahgost smart contract, wish is automatically sketchy, so bad actor
-             * BAD actor : 0x6400D3C66c4deD62E5b8B0EF35DCD697F2153132
-             * that assress created a erc20 and the transaction 0 the firt external transaction the sender
-             * is a ghost , so it has no external transaction with it loads the eth,
              */
-            let historyList = await this.getWalletTxHistory(txObjList[0].from)
-
-            if( historyList.length == 0 || 'ETH' != historyList[0].asset){ //CASE 1
-                return true //bad actor
-            }
 
             //assuming this addres has many transaction cheking 10 is good to see the LQ salmonela pattern
             let count = 10
 
+            //get the transaction history of the first sender to deployer wallet
+            let historyList = await this.getWalletTxHistory(txObjList[0].from)
+
+            /** CASE1
+             * the wallet that send the eth to the deployer has no transaction 0 
+             * meaning it comes from a self destruc smart contract
+             * if transaction index 0 is not eth is bad actor
+             */
+
+            if( historyList.length == 0 || 'ETH' != historyList[0].asset){ 
+                return true //bad actor
+            }
+            /**CASE2
+             * for the ones that from wallet 0 send eth to new wallet
+             * then performs bad actions: creat token addL and removeL
+             * example address :0x4CEa5DA07f91B0Eec679CB68870F943c2f58C6e2
+             * wallet send eth to new addres then perfomrs bad actions and get eth back
+             */
+
             //all the logic inside here is the same process as above
-            for ( let i = 0; i < historyList.length; i++){
+            for ( let i = historyList.length; i > 0; i--){
 
-                let tx = await this.getTxByHash(historyList[i].hash)
-                let selector = tx.input.slice(0,10) 
+                let fromHistory = await this.getWalletTxHistory(txObjList[i].from)
 
-                if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
+                for(let j = 0; j < fromHistory.length; j++){
+                
+                    let tx = await this.getTxByHash(historyList[j].hash)
+                    let selector = tx.input.slice(0,10) 
+    
+                    if('removeL' == acts[''+selector] || 'addL' == acts[''+selector]){
 
-                    badActions++;
+                        badActions++;
 
-                    if(badActions == 2){
-                        return true //true means is bad actor
+                        if(badActions == 2){
+                            return true //true means is bad actor
+                        }
                     }
-                }
-                // not necesarally the case
-                //some wallet are just use to transfer between bad actors WALLET
-                if ( i == count){
-                    return false
                 }
             }
             return false //not bad actor

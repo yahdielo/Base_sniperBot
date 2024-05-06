@@ -1,4 +1,4 @@
-const { getAbi } = require("../getABI");
+const { tokenInfo } = require("../tokenInfo");
 const { ethers } = require('ethers');
 
 //@TODO: call the get ABI and print the token symbol not the address
