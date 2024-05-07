@@ -1,66 +1,34 @@
-# this project is currently set up for the hardhat local network
-
-## Contract
-
-the coinrroll smart contract is just a simple contract to make a bet a side of the coin,
-and send the funds to teh winer, the contract owner being the house per say.
-
-currently is hard coded to always have the result be 0 so heads.
-
-* TODO:
-set up a random outcome using oracles.
-
-# hardhat node
-
-the command:    npx hardhat node
-
-will start a local enviroment where you can test the functionalities of your smart contract.
-when you run the **hardhat node** you will see like 10 account created with 100+ eth to play with,
-in your .env file set up the private keys , and import them to your scripts, as good practice to dealing with sensitive info.
-
-this local blockchain will destroy itself ones you finish the session.
-
-# compile and deploy
-
-to compile simply run:
-
-    npx hardhat compile
-
-to run the hardhat node of you havent already , on a different terminal window run
-    hardhat node
-
-back on your project terminal run the next command to deploy to the local network
-
-    npx hardhat run  --network localhost scripts/deploy.js
-
-in the terminal where you ran the hardhad node you will see a log of all the transactions,
-a block will be mine on every transaction by default.
-
-# documentation for errors
-
-developing the testCoinRool.js one of the things that had me looking was that my calls where failing when wanting to send eth
-and calling ethes.utils.parseUnit(1 //ether); this was failing and found a fix the new version is 
-ethers.parseUnit(1 //ether);
+# Base sniper
 
 
-here is the link for that
+This is a conjuction of scripts that together complete a sniper bot, from monitoring addliquiditylcreate pool events in decentralize exanges like uniswap __so far we  only monitor uniswapV2router02 contract__
 
-    https://stackoverflow.com/questions/76536790/cannot-read-properties-of-undefined-reading-parseunits-hardhat-js
+The following image will show the first part of the functionality, wish consis of requesting a node for the lates block, one we get the block we can use binary search to check all transaction objects of the block and find wish transaction are being send to __uniswapV2Router02__, decode the transaction call data to check if we have a new pair created, __assuming the pool is weth/token__
+we download the token abi , and get the total supply, ticker symbol, owner.
 
-#  ERROR IMPORTING CHAINLINK RVF
+## Breaking down add liquidity functions
 
-one of the errors :
-    File @chainlink/contracts/src/v0.8/VRFConsumerBaseV2.sol, imported from contracts/coinRollVRF.sol, not found.
-i had the same issue for the other import,  even tho i copy and pasted from the chainlink official docs.
+> uniswap docs
+- https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02#addliquidityeth
 
-after a lot of searching this are the right paths
+### TODO
+> in the get abi or another function, call the uniswapFactory to get the pool supply, and compare the amount of token in the pool with the total supply, wish is the first filter to a good buy.
 
-    import "@chainlink/contracts/src/v0.8/interfaces/VRFCoordinatorV2Interface.sol";
-    import "@chainlink/contracts/src/v0.8/vrf/VRFConsumerBaseV2.sol";
-    import "@chainlink/contracts/src/v0.8/shared/access/ConfirmedOwner.sol";
+![ flow chart](./assets/spottingToken.png)
 
-# chainlink verifiable random function
-
-    https://docs.chain.link/vrf/
-
+*base deployment addresses
+https://docs.uniswap.org/contracts/v3/reference/deployments
  
+**dependencies
+-node
+-alchemy sdk
+
+
+explore this tokens 0x2ac84b9e5f533ae2b00c3cbe0545cda55efc9b57
+
+# nasty dumps
+
+maybe is a function to see this minted token to dump, find the pattern
+0x1c57b1e8efcd824fdc756c540ab53099e59ad316
+0x97d78da53c55e6fce523c4254802d509156f9434
+0xfd07fc7082ecac250db7c1bb8cd2f934b99e4949 

@@ -1,4 +1,0 @@
-
-const Logs = async () => {
-    
-}
