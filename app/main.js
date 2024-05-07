@@ -42,12 +42,10 @@ async function main(){
 
                     if(badActs == true || isVerify == false){
                         console.log('*************BAD ACTOR************')
-                    }
-
-                    else{
+                    } else{
                         
                         await logEvents(blockTxs[i]);
-                        //await buyTokenWithEthV2(address)
+                        await buyTokenWithEthV2(address)
                     }
                 }
                }

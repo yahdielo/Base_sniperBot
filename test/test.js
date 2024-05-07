@@ -11,22 +11,7 @@ const rpc = new OP(provider);
 //loop it to call it every 2 seconds, if a profit target is met, sell
 async function dectective(){
    
-    try {
-
-        for(let i = 0; i < 100; i++){
-
-            for(let j = 0; j < 100; j++){
-                console.log(j)
-                if(j == 3){
-                    break
-                }
-            }
-            console.log('i',i)
-        }
-
-    } catch(e) {
-        console.log(e);
-    }
+    console.log(ethers.formatUnits('0x000000000000000000000000000000000000000000000000000000000034fcc5'))
 }
 
 dectective();

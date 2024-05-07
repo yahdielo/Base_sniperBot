@@ -1,7 +1,8 @@
 const { OP } = require('../scripts/rpcCall')
 const rpc = new OP(process.env.BASE_RPC)
 const { load } = require('./load')
-const { priceTarget } = require('./priceTarget')
+const { priceTarget } = require('./pirceTarget')
+const { sellToken } = require('./swap/sellv2')
 
 /** This module will recieve the data read from trades.json file
  * It will itirate in the tokensList from the rpc, with is all tokens the wallets own
@@ -32,10 +33,10 @@ async function scan(){
 
             let buyPrice = tradeData.buyPrice // entry price from trade 
             let loteSize = tradeData.lote
-            let tp = priceTarget(tokenAddress, buyPrice, loteSize)
+            let sellObj = priceTarget(tokenAddress, buyPrice, loteSize)
 
-            if(tp){
-                
+            if(sellObj){
+                await sellToken(sellObj)
             }
         }
         

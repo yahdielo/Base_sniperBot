@@ -59,6 +59,6 @@ async function sellToken(tradeObj){
                                                 {gasLimit : 300000}
                                                 )
     await tx.wait()
-    console.log('transaction hash',tx.hash)
+    console.log('SELL TX hash',tx.hash)
 }
 module.exports = { sellToken }

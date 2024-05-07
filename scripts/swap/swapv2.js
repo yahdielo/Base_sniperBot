@@ -72,7 +72,7 @@ async function buyTokenWithEthV2(tokenAddress){
      * then sub the tax to the amount you should get, this will cover a 2% slippage for pool fluctuations
      * @format: slice the amount out to after the decimal, and pass
      */
-    let ethAmount = 0.000016
+    let ethAmount = 0.0016
     let amount = ethAmount.toFixed(18) /  price
     let tax = amount * 0.01
     let _amountOut = amount - tax
@@ -124,6 +124,5 @@ async function buyTokenWithEthV2(tokenAddress){
     }
     save(tokenAddress, obj)
 }
-buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
 module.exports = { buyTokenWithEthV2 }
 
