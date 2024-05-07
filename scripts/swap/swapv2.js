@@ -54,19 +54,36 @@ async function pairInfo(tokenAddress){
    
     let price = wethLQ / tokenLQ
     //price:string, decimals: number, address: string
-    return [price.toFixed(18), pairAddress ]
+    return [wethLQ ,price.toFixed(18), pairAddress, decimals ]
 }
 
 async function buyTokenWithEthV2(tokenAddress){
   
-    let [liquidity, pairAddress] = await pairInfo(tokenAddress)
+    let [liquidity, price, pairAddress, decimals] = await pairInfo(tokenAddress)
 
     if(!liquidity){ //if lq to low dont buy
         return
     }
-    let amountOutmin = ethers.parseUnits('0')//format the amounts
-    console.log(ethers.formatUnits(amountOutmin))
 
+    /**MATH
+     * get the amount to buy @ethAmount divide it by @price
+     * get the amount of tokens you should get @amount
+     * multiply the aproximate amoun of token you shoulf get  by 0.07 % to get approx slippage
+     * then sub the tax to the amount you should get, this will cover a 2% slippage for pool fluctuations
+     * @format: slice the amount out to after the decimal, and pass
+     */
+    let ethAmount = 0.000016
+    let amount = ethAmount.toFixed(18) /  price
+    let tax = amount * 0.01
+    let _amountOut = amount - tax
+    let _amount = _amountOut.toString()
+    let actualAmountOut = _amount.slice(0, _amount.indexOf('.'))
+    
+
+    console.log(actualAmountOut)
+
+    let amountOutmin = ethers.parseUnits(actualAmountOut,0)//format the amounts
+    
     let path = [weth,tokenAddress] //swapping path, from weth to token
     const deadline = Math.floor(Date.now() / 1000) + 60; // Deadline in 1 minutes
 
@@ -87,7 +104,7 @@ async function buyTokenWithEthV2(tokenAddress){
                                                 path, 
                                                 signer.address, //Recipient of the output tokens.
                                                 deadline, //Unix timestamp after which the transaction will revert.
-                    { value : ethers.parseEther('0.0016'), //vaue is hard coded to around $10
+                    { value : ethers.parseEther(ethAmount.toString(), 'ether'), //vaue is hard coded to around $10
                     gasLimit: 300000}) //in the future i can make gas dinamyc
 
     //wait for transaction completion
@@ -107,6 +124,6 @@ async function buyTokenWithEthV2(tokenAddress){
     }
     save(tokenAddress, obj)
 }
-//buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
+buyTokenWithEthV2('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
 module.exports = { buyTokenWithEthV2 }
 
