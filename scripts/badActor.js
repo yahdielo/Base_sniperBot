@@ -100,11 +100,18 @@ async function deeper(senderAddress){
                     return true //true means is bad actor
                 }
             }
+            if(10 == j){//check 15 txs
+                break
+            }
+        }
+
+        if( i == 5){//check 15 txs
+            return false
         }
     }
     return false //not bad actor
 }
 
-module.exports = { badActor}
+module.exports = { badActor }
 
         

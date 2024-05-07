@@ -1,4 +1,5 @@
 
+const { scan } = require('../scripts/scan')
 
 async function maneger(){
 
