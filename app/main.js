@@ -40,12 +40,14 @@ async function main(){
                     let isVerify = await tokenInfo(address)// retusn false if contract is no verify
                     let badActs = await badActor(blockTxs[i].from)
 
+                    await logEvents(blockTxs[i]);
+                    
                     if(badActs == true || isVerify == false){
                         console.log('*************BAD ACTOR************')
                     } else{
                         
                         await logEvents(blockTxs[i]);
-                        await buyTokenWithEthV2(address)
+                        //await buyTokenWithEthV2(address)
                     }
                 }
                }

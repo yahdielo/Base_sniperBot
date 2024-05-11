@@ -31,7 +31,9 @@ const tokenAbi = require('../ABIs/erc20.json')
 
 //weth address
 let weth = '0x4200000000000000000000000000000000000006'
+const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
 
+console.log('deadline: ',rpc.toHex(deadline))
 async function sellToken(token){
 
     //token contract intance to get token decimal
@@ -40,7 +42,7 @@ async function sellToken(token){
     let decimals = Number(decimal) //Number() to conver bigInt to number
 
     //tokens amount to sell
-    let amountIn = ethers.parseUnits( '39388000', decimals) //convert to big int
+    let amountIn = ethers.parseUnits( '1', decimals) //convert to big int
 
     //amount eth to get back now is hard coded, have to make it dynamic
     let amountOutMin = ethers.parseUnits('0', 18)//is set to get a min of 10% in return
@@ -63,5 +65,4 @@ async function sellToken(token){
     await tx.wait()
     console.log('transaction hash',tx.hash)
 }
-sellToken('0xfd2c1458e6afb14323bfded354c9fc8a1752b433')
-module.exports = { sellToken }
+sellToken('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')

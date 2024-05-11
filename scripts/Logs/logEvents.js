@@ -2,7 +2,7 @@
 const { defi }= require('../vars');
 const { ethers } = require('ethers')
 const { tokenInfo } = require('../tokenInfo');
-require('dotenv').config();
+const { test } = require('../../test/test')
 
 const logEvents = async (txObj) => {
     //**CALLDATA** addLiquidity
@@ -60,6 +60,8 @@ const logEvents = async (txObj) => {
 
             let price = ethAmount / amountTokenIn;
             console.log('initial token price: ', price.toFixed(18) );
+
+            await test(info.ticker,address, 100)
 
         }
     }

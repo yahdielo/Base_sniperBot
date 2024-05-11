@@ -46,6 +46,12 @@ class OP {
         let r = await this.call(["eth_getBlockByNumber", [number, true]]);
         return r.data.result; //retuns the block
     }
+    async getEthBalance(){
+        let wallet = '0xb4d0bd19178EA860D5AefCdEfEab7fcFE9D8EF17'
+        let r = await this.call(["eth_getBalance", [wallet, 'latest']]);
+        return r.data.result
+
+    }
     async getBlockByHash(blockHash){  
         //get the most recent block Number in hex
         let r = await this.call(["eth_getBlockByHash", [blockHash, true]]);

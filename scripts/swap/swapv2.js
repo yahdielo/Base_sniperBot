@@ -38,6 +38,10 @@ async function pairInfo(tokenAddress){
     //confirm pair exisit
     // function getPair(address tokenA, address tokenB) external view returns (address pair);
     let pairAddress = await factory.getPair(weth,tokenAddress);
+    if(!pairAddress){
+        console.log('pair not exist')
+        return
+    }
 
     //pool contract intance]
     let poolContract = new ethers.Contract(pairAddress, poolAbi, signer)
@@ -59,6 +63,7 @@ async function pairInfo(tokenAddress){
 
 async function buyTokenWithEthV2(tokenAddress){
   
+   try {
     let [liquidity, price, pairAddress, decimals] = await pairInfo(tokenAddress)
 
     if(!liquidity){ //if lq to low dont buy
@@ -72,15 +77,12 @@ async function buyTokenWithEthV2(tokenAddress){
      * then sub the tax to the amount you should get, this will cover a 2% slippage for pool fluctuations
      * @format: slice the amount out to after the decimal, and pass
      */
-    let ethAmount = 0.0016
+    let ethAmount = 0.000007
     let amount = ethAmount.toFixed(18) /  price
-    let tax = amount * 0.01
+    let tax = amount * 0.05
     let _amountOut = amount - tax
     let _amount = _amountOut.toString()
     let actualAmountOut = _amount.slice(0, _amount.indexOf('.'))
-    
-
-    console.log(actualAmountOut)
 
     let amountOutmin = ethers.parseUnits(actualAmountOut,0)//format the amounts
     
@@ -114,15 +116,19 @@ async function buyTokenWithEthV2(tokenAddress){
     console.log('transaction completed\n',tx.hash)
 
     let priceAfter = await pairInfo(tokenAddress) //to get the price after execution 
-    
+
     let obj = {
-        'buyPrice' : priceAfter[0].toString(),
-        'lote' : '0.0016',
+        'buyPrice' : priceAfter[1],
+        'lote' : '0.00007',
         'poolAddress' : pairAddress.toString(),
         'txHash' : tx.hash.toString(),
         'status' : 'open'
     }
     save(tokenAddress, obj)
+
+   } catch(e){
+        console.log('buy transaction error: something when wrong ', e)
+   }
 }
 module.exports = { buyTokenWithEthV2 }
 

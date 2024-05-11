@@ -1,4 +1,3 @@
-const { deepStrictEqual } = require('assert')
 const { OP } = require('./rpcCall')
 require('dotenv').config()
 
