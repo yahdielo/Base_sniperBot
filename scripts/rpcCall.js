@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { buildCallData } = require('./buildCallData')
 const { defi } = require('./vars');
 
 
@@ -40,7 +41,24 @@ class OP {
         let r = await this.call(["eth_blockNumber"]);
         return r.data.result;
     }
-
+    async simulate(tokenToBuy){  
+        try {
+             //get the most recent block Number in hex
+  
+             let [buyCallData, decimal] = await buildCallData.buildBuyCallData(tokenToBuy)
+           let params = {
+               from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',//msg.sender
+               to: '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
+               value: '0x27ca57357c000',//this is the amount of eth to swap 0.007
+               data: `${buyCallData}`
+             }
+        //get the most recent block Number in hex
+        let r = await this.call(["alchemy_simulateExecution", [params]]);
+        return [r.data.result, Number(decimal)];
+        } catch (e) {
+            console.log('ERROR in FILE: rpcCall simulate Method \n',e)
+        }
+    }
     async getBlockByNumber(number){  
         //get the most recent block Number in hex
         let r = await this.call(["eth_getBlockByNumber", [number, true]]);
