@@ -1,42 +1,37 @@
-const axios = require("axios");
 const { OP } = require('../scripts/rpcCall')
-
+const { ethers } = require('ethers')
 require('dotenv').config()
 
-const rpc =  new OP(process.env.BASE_RPC)
-async function simulate(){
-    const _deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
-    let deadline = rpc.toHex(_deadline)
+const rpc = new OP(process.env.BASE_SELLER_RPC)
 
-let swapCallData = `0x18cbafe5000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000b4d0bd19178ea860d5aefcdefeab7fcfe9d8ef1700000000000000000000000000000000000000000000000000000000${deadline}0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000698dc45e4f10966f6d1d98e3bfd7071d8144c2330000000000000000000000004200000000000000000000000000000000000006`
-    const options = {
-          id: 1,
-          jsonrpc: '2.0',
-          method: 'alchemy_simulateExecution',//'alchemy_simulateExecutionBundle',
-          headers: {
-            "Content-Type": "application/json",
-        },
-          params: [
-              {
-                from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',
-                to: '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
-                value: '0x0',
-                data: `${swapCallData}`
-              }
-          ]
-        }
+function sliceOutputData(){
 
-      
-       try{
-        let response = await axios.post(`${process.env.BASE_RPC}`, options);
-        if(response.data.result.calls.error == 'execution reverted'){
-            console.log('can sell this shit')
-        }
-        console.log(response.data.result.calls)
-       } catch(e){
-           console.log(e)
-       }
-       
+}
+let topicSwap = '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822'
+async function testSimulate(){
+  let tx = await rpc.simulate('0x698DC45e4F10966f6D1D98e3bFd7071d8144C233')
+  /** THE bellow code is to hanfdle the fisrt simulation call data
+   * cleaning it, gett the info to build the sell transacton
+   *  the amount to sell address to and so on
+   */
+  //to get output tokens of this transaction
+  let swapLog = tx[0].logs
+  let swapLogIndex = swapLog.length - 1
+  let swapLogData = swapLog[swapLogIndex]
+  let logData = swapLogData.data
+  
+ 
+  let sliceAmountB = logData.slice(logData.length - 64, logData.length)
+  console.log('Slicing amount B\n',sliceAmountB )
+
+  //convert the raw hex data no human readable
+  let decimal = tx[1]
+
+  let amountTokenBack = ethers.formatUnits('0x'+sliceAmountB,Number(decimal))
+
+    console.log('test simulate',amountTokenBack)
+  
+    
 }
 
-simulate()
+testSimulate()
