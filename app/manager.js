@@ -1,5 +1,5 @@
 
-const { scan } = require('../scripts/scan')
+const { scan } = require('../scripts/storage/getFromDB')
 
 async function maneger(){
 

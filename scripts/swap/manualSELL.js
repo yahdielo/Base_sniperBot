@@ -1,6 +1,8 @@
 const { ethers} = require('ethers')
 const { defi } = require('../vars')
 const { OP } = require('../rpcCall');
+const { load } = require('../load')
+const { getTokenBalance } = require('../tokenBalance')
 require('dotenv').config()
 /** this module is to swap tokens from the uniswapv2 router02 */
 
@@ -27,25 +29,28 @@ const factoryAdd = defi.uniswapv2Factory
 const factory = new ethers.Contract(factoryAdd, factAbi, signer)
 
 //standar token abi
-const tokenAbi = require('../ABIs/erc20.json')
+const tokenAbi = require('../ABIs/erc20.json');
 
 //weth address
 let weth = '0x4200000000000000000000000000000000000006'
-const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
 
-console.log('deadline: ',rpc.toHex(deadline))
 async function sellToken(token){
+
 
     //token contract intance to get token decimal
     let tokenContract = new ethers.Contract(token, tokenAbi, signer)
     let decimal = await tokenContract.decimals();
     let decimals = Number(decimal) //Number() to conver bigInt to number
 
-    //tokens amount to sell
-    let amountIn = ethers.parseUnits( '1', decimals) //convert to big int
+    //get token balance and add sell the whole amount
+    //let balance = await getTokenBalance(token)
+    //console.log('total tokens to sell',balance, 'balance type', typeof balance)
+    let amountIn = ethers.parseUnits( '9800', decimals) //convert to big int
 
-    //amount eth to get back now is hard coded, have to make it dynamic
-    let amountOutMin = ethers.parseUnits('0', 18)//is set to get a min of 10% in return
+    //load the lote size we put in and thats the minimum we get back
+    let dataLoad = load()
+    let amountOutMin = ethers.parseUnits(dataLoad.setup.lote)//amount min is lote size
+  
     let path = [token,weth]
 
     const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
@@ -65,4 +70,4 @@ async function sellToken(token){
     await tx.wait()
     console.log('transaction hash',tx.hash)
 }
-sellToken('0x698dc45e4f10966f6d1d98e3bfd7071d8144c233')
+sellToken('0xf2db7e5f62628e8b0ac2b2a261ae5a0d979850e2')

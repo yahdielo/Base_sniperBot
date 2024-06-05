@@ -59,9 +59,9 @@ const logEvents = async (txObj) => {
             console.log('Token in: ', amountTokenIn, '|', 'Amount Weth in: ', ethAmount);
 
             let price = ethAmount / amountTokenIn;
-            console.log('initial token price: ', price.toFixed(18) );
+            console.log('initial token price: ', price.toFixed(18),'\n');
 
-            await test(info.ticker,address, 100)
+            //await test(info.ticker,address, 100) store in DB
 
         }
     }

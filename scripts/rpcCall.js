@@ -1,6 +1,8 @@
 const axios = require("axios");
-const { buildCallData } = require('./buildCallData')
+const { buildCallData } = require('../scripts/simulate/buildCallData')
 const { defi } = require('./vars');
+const { load } =  require('./load');
+const { ethers } = require("ethers");
 
 
 class OP {
@@ -41,23 +43,77 @@ class OP {
         let r = await this.call(["eth_blockNumber"]);
         return r.data.result;
     }
-    async simulate(tokenToBuy){  
+
+    async simulateBAS(simulationsObj){// BAS: BUY APPROVE SELL 
+        let userSetup = load()
+    
         try {
-             //get the most recent block Number in hex
-  
-             let [buyCallData, decimal] = await buildCallData.buildBuyCallData(tokenToBuy)
-           let params = {
+            
+           let params = [[
+               {
                from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',//msg.sender
                to: '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
-               value: '0x27ca57357c000',//this is the amount of eth to swap 0.007
-               data: `${buyCallData}`
-             }
-        //get the most recent block Number in hex
-        let r = await this.call(["alchemy_simulateExecution", [params]]);
-        return [r.data.result, Number(decimal)];
+               value: '0x'+ ethers.parseUnits(userSetup.setup.lote).toString(16),//'0x27ca57357c000',//this is the amount of eth to swap 0.007
+               data: `${simulationsObj.buyCallData}`
+             },
+             {
+                from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',//msg.sender
+                to: '0x'+simulationsObj.tokenAddress,
+                value: '0x0',
+                data: `${simulationsObj.buyCallData}`
+              },
+              {
+                from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',//msg.sender
+                to: '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
+                value: '0x0',
+                data: `${simulationsObj.sellCallData}`
+              }
+            ]]
+
+            let r = await this.call(["alchemy_simulateExecutionBundle", params]);
+            return r;
+
         } catch (e) {
-            console.log('ERROR in FILE: rpcCall simulate Method \n',e)
+
+            console.log('ERROR in FILE: rpcCall simulateBundle Method:\n','TYPE ERROR:',e.code,'\n')
         }
+    }
+    async simulate(tokenToBuy){  
+    
+            //to load currentl user lote size on setupjson
+            let userSetup = load()
+
+            let [buyCallData, decimal] = await buildCallData.buildBuyCallData(tokenToBuy)
+            if(!buyCallData){
+                return false
+            }
+
+            let params = [{
+               from: '0xb4d0bd19178ea860d5aefcdefeab7fcfe9d8ef17',//msg.sender
+               to: '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
+               value: '0x'+ ethers.parseUnits(userSetup.setup.lote).toString(16),//this is the amount of eth to swap 0.007
+               data: `${buyCallData}`
+             }]
+
+            //get the most recent block Number in hex
+            try {
+
+                let r = await this.call(["alchemy_simulateExecution", params]);
+
+                if(r.data.result){
+                    return [r.data.result, Number(decimal)];
+                } else {
+                    console.log('ERROR WITH SIMULATE METHOD:\n',r.data.error,'\n')
+                }
+
+            } catch (e){
+
+                console.log('EXEPT CATCH simulate Method in rpcCall.js:\n')
+                console.log('Note: check acount balance is above the amount to buy\n')
+                console.log(e)
+            }
+            
+
     }
     async getBlockByNumber(number){  
         //get the most recent block Number in hex
@@ -65,7 +121,8 @@ class OP {
         return r.data.result; //retuns the block
     }
     async getEthBalance(){
-        let wallet = '0xb4d0bd19178EA860D5AefCdEfEab7fcFE9D8EF17'
+        let data = load()
+        let wallet  = data.setup.msgSender
         let r = await this.call(["eth_getBalance", [wallet, 'latest']]);
         return r.data.result
 
@@ -105,7 +162,7 @@ class OP {
         return list; //returns list of tokens
     }
 
-    async  getTokenBalance(tokenList, tokenAddress){
+    getTokenBalance(tokenList, tokenAddress){
         /**
          * This module will return the balance of the token
          * for the sell swap

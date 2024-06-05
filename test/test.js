@@ -1,19 +1,9 @@
+const { OP } = require('../scripts/rpcCall')
+require('dotenv').config()
 
-require('dotenv').config();
+const rpc = new OP(process.env.BASE_RPC)
+const test = async () => {
 
-
-
-//@TODO: get the contractfactory abi to get reserve for each pair and get current price
-//loop it to call it every 2 seconds, if a profit target is met, sell
-async function test(name, address, supply){
-   
-   try{
-      axios.post(`http://127.0.0.1:9000/new_token/${name}/${address}/${supply}`)
-    } catch(e){
-       console.log(e)
-    }
-     
+    let tx = await rpc.getTxByHash('0x6f707712810a12a251c87d6e03a08dd3488e4009671cea7d7d73261885832f86')
+    console.log(tx)
 }
-
-test();
-

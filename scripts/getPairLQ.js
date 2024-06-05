@@ -1,6 +1,6 @@
 const { ethers} = require('ethers')
 const { defi } = require('./vars')
-const { getTokenBalance } = require('../scripts/tokenBalance')
+
 
 require('dotenv').config()
 /** this module is intendet to work as part 2 of the main
@@ -23,7 +23,7 @@ const factory = new ethers.Contract(factoryAdd, factAbi, signer)
 let poolAbi = require('./ABIs/uniswapv2Pair.json');
 
 
-async function priceTarget(tokenAddress, buyPrice, loteSize){
+async function pairLQ(tokenAddress){
 
 
     //token contract intance to get token decimal
@@ -44,29 +44,7 @@ async function priceTarget(tokenAddress, buyPrice, loteSize){
    
     let price = wethLQ / tokenLQ
 
-    let profitRange = buyPrice * 0.15 //profit range from 15 above
+    return [price.toFixed(18), decimals]
 
-    
-    if ( profitRange <= price){
-
-        //get balance holdings
-        let amount  = await getTokenBalance(tokenAddress)
-
-        let sellAmount = ethers.formatUnits(amount, decimals) //format amount from hex to string
-        console.log('selling: ', tokenAddress)
-
-        let sellObj = {
-            'tokenAddress':tokenAddress,
-            'lote': loteSize,
-            'amounToSell': sellAmount , 
-            'decimals':decimals
-        }
-        return sellObj
-
-    }else {
-        return false
-    }
-    
 }
-
-module.exports = { priceTarget }
+module.exports = { pairLQ }

@@ -15,6 +15,7 @@ const defi = {
         '0x3593564c': 'Execute',
         '0x7ff36ab5': 'swapExactETHForTokens',
         '0x18cbafe5' : 'swapExactTokensForETH',
+        '0xa9059cbb' : 'transfer',
         swapExactETHForTokens : '0x7ff36ab5',
         swapExactTokensForETH : '0x18cbafe5',
     },

@@ -53,15 +53,15 @@ require('dotenv').config();
    },
 
    buildSellCallData : function(tx){ 
-      
-      //this call data is neded to simulate the whole bundle
+
+      console.log('building SellCallData....!')
+      try {
+         //this call data is neded to simulate the whole bundle
+
       let buyCallData = tx[0].calls[0].input
 
       let loadData = load()
-
-      console.log('building SellCallData....!\n\n')
-      try {
-         let myWallet = loadData.setup.msgSender.slice(2)
+      let myWallet = loadData.setup.msgSender.slice(2)
       //@DEV
       //build the minimun to get back for eth with lote from the set up
       //the minimun to get back is lote -%5
@@ -110,6 +110,7 @@ require('dotenv').config();
             }
       } catch (e){
          console.log('ERR BUILDING sellCallData: \n',e)
+         return 
       }
    }
 

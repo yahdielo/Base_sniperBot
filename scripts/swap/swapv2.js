@@ -1,6 +1,7 @@
 const { ethers} = require('ethers')
 const { defi } = require('../vars')
 const { save } = require('../save')
+const { load } = require('../load')
 require('dotenv').config()
 /** this module is to swap tokens from the uniswapv2 router02 */
 
@@ -77,7 +78,9 @@ async function buyTokenWithEthV2(tokenAddress){
      * then sub the tax to the amount you should get, this will cover a 2% slippage for pool fluctuations
      * @format: slice the amount out to after the decimal, and pass
      */
-    let ethAmount = 0.000007
+    let data = load()
+    let lote = data.setup.lote
+    let ethAmount = lote * 1
     let amount = ethAmount.toFixed(18) /  price
     let tax = amount * 0.05
     let _amountOut = amount - tax
@@ -112,23 +115,26 @@ async function buyTokenWithEthV2(tokenAddress){
     //wait for transaction completion
     await tx.wait()
 
-    console.log('compare to actual amount bougth',ethers.formatUnits(amountOutmin, 18))
-    console.log('transaction completed\n',tx.hash)
+    console.log('transaction completed\n',tx.hash,'\n')
 
     let priceAfter = await pairInfo(tokenAddress) //to get the price after execution 
 
     let obj = {
+        'address' : tokenAddress,
         'buyPrice' : priceAfter[1],
-        'lote' : '0.00007',
+        'lote' : lote * 1,
         'poolAddress' : pairAddress.toString(),
-        'txHash' : tx.hash.toString(),
-        'status' : 'open'
+        'open' : true,
+        'txHash' : tx.hash.toString()
     }
-    save(tokenAddress, obj)
+   
+    return obj
 
    } catch(e){
         console.log('buy transaction error: something when wrong ', e)
+        return false
    }
 }
+
 module.exports = { buyTokenWithEthV2 }
 
