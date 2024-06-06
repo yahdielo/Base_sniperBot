@@ -29,22 +29,20 @@ async function maneger(){
                     let tokenAddress = list[i].token
                     let actualPrice = await getPrice(tokenAddress,poolAddress)
 
-                    if(actualPrice){
-                        /** IF actual price on the pool is greater than price i bought
-                         * then i log to the scrren the profit and sell the token
-                         */
-                        if(actualPrice >= tp){
-        
-                            let pnl = calculateProfit(price, actualPrice)
-                            let symbol = tokenInfo(tokenAddress)
+                    
+                    /** IF actual price on the pool is greater than price i bought
+                     * then i log to the scrren the profit and sell the token
+                     */
+                    if(actualPrice >= tp){
+    
+                        let pnl = calculateProfit(price, actualPrice)
+                        let symbol = await tokenInfo(tokenAddress)
 
-                            console.log(`token: ${symbol.ticker} PNL: %${pnl.toFixed(2)}`)
-                        }
-                        
+                        console.log(`${symbol['ticker']} PNL: %${pnl.toFixed(2)}\n`)
                     }
                 }  
 
-                await sleep(4000)
+                await sleep(5000)
 
             }    
         
