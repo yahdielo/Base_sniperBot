@@ -123,7 +123,7 @@ async function buyTokenWithEthV2(tokenAddress){
         'address' : tokenAddress,
         'buyPrice' : priceAfter[1],
         'lote' : lote * 1,
-        'poolAddress' : pairAddress.toString(),
+        'pool_address' : pairAddress.toString(),
         'open' : true,
         'txHash' : tx.hash.toString()
     }

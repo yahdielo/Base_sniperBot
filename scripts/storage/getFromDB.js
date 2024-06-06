@@ -2,25 +2,24 @@
 
 const axios  = require('axios')
 
-async function getTxFromDB(txObj){
+async function getTxFromDB(){
 
     try{
 
-        const data = await axios.get('http://127.0.0.1:9000/get_transactions', {
+        const data = await axios.get('http://127.0.0.1:9000/get_open_transactions', {
 
         headers: {
             "Content-Type": "application/json"
+            }
         }
-    }
     
-    )
-    console.log('Data: \n',data.data.response.config.response)
+        )
 
-    return data
+        return data.data.response
     
     } catch (e){
         console.log("GET FROM TXs from DB\n", e)
         return false
     }
 }
-getTxFromDB()
+module.exports = { getTxFromDB }

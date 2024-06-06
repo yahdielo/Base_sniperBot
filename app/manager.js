@@ -3,6 +3,7 @@ const { getTxFromDB } = require('../scripts/storage/getFromDB')
 const { sleep } = require('../scripts/sleep')
 const { getPrice } = require('../scripts/getPrice')
 const { tokenInfo } = require('../scripts/tokenInfo')
+const { ethers } = require('ethers')
 
 /**
  * The Manager function will call all open transaction from the DB
@@ -22,21 +23,24 @@ async function maneger(){
                 for(let i = 0 ; i < list.length; i++){
 
                     let price = Number(list[i].price).toFixed(18)
-                    let tp = price * 0.15
+                    let tp = price * 0.25
     
                     let poolAddress = list[i].poolAddress
                     let tokenAddress = list[i].token
-                    let actualPrice = await getPrice(tokenAddress,poolAddress )
-    
-                    /** IF actual price on the pool is greater than price i bought
-                     * then i log to the scrren the profit and sell the token
-                     */
-                    if(actualPrice >= tp){
-    
-                        let pnl = calculateProfit(price, actualPrice)
-                        let symbol = tokenInfo(tokenAddress)
+                    let actualPrice = await getPrice(tokenAddress,poolAddress)
 
-                        console.log(`${symbol.ticker}`+'PNL: %',pnl.toFixed(2))
+                    if(actualPrice){
+                        /** IF actual price on the pool is greater than price i bought
+                         * then i log to the scrren the profit and sell the token
+                         */
+                        if(actualPrice >= tp){
+        
+                            let pnl = calculateProfit(price, actualPrice)
+                            let symbol = tokenInfo(tokenAddress)
+
+                            console.log(`token: ${symbol.ticker} PNL: %${pnl.toFixed(2)}`)
+                        }
+                        
                     }
                 }  
 
