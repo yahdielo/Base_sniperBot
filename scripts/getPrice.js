@@ -33,10 +33,9 @@ async function getPrice(tokenAddress, pairAddress){
 
         //pool contract intance]
         let poolContract = new ethers.Contract(pairAddress, poolAbi, signer)
-        let [wethLq, tokenLq] = await poolContract.getReserves() //element 0 is weth
-
-        if( ethers.formatUnits(wethLq, 'ether') < 0.001){
-            console.log('\nToken WAS RUG, CLOSING POS IN DB\n')
+        let [wethLq,tokenLq] = await poolContract.getReserves() //element 0 is weth
+     
+        if(ethers.formatUnits(wethLq, 18) < 0.001 || ethers.formatUnits(tokenAddress, 18) < 0.001){
             return false
         }
 

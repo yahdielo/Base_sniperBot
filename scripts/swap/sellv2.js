@@ -38,6 +38,7 @@ const { getTokenBalance } = require('../tokenBalance');
 async function sellToken(tokenAddress, txHash){
 
     try{
+        console.log(txHash)
         //loading lote size t
         let info = load()
         let lote = info.setup.lote
@@ -53,9 +54,40 @@ async function sellToken(tokenAddress, txHash){
         let hexData =  toSell[toSell.length - 1]
         let rawHexData= hexData.data
         let hexAmount =  '0x' + rawHexData.slice(194)
+        let amounToSell = ethers.formatUnits(hexAmount) //decode the hex value
+
+        if (amounToSell == 0){
+
+            let amount =  '0x' + rawHexData.slice(194 - 64, 194)
+            let amoutTosell = ethers.formatUnits(amount)
     
-        let amounToSell = ethers.formatUnits(hexAmount) - 20 //decode the hex value
-        console.log('Amount of tokens to sell', amounToSell)
+            let amountIn = ethers.parseUnits(`${amoutTosell }`, decimals) //convert to big int, added - 10 token for tax 
+
+            //amount eth to get back now is hard coded, have to make it dynamic
+            let amountOutMin = ethers.parseUnits(lote, 18)
+            let path = [tokenAddress,weth]
+
+            const deadline = Math.floor(Date.now() / 1000) + 60 * 2; // Deadline in 2 minutes
+
+            /*aprove router02 to spend tokens*/
+            let approve = await tokenContract.approve(router02Add, amountIn)
+
+            await approve.wait()
+            console.log('spending approve:\n',approve.hash)
+
+            let tx = await router.swapExactTokensForETH(amountIn, //the amount of input tokens to send.
+                                                        amountOutMin, //The amount of ETH to receive.
+                                                        path, //pait trading path
+                                                        signer.address, //recipient of the trade output
+                                                        deadline, //deadline, amount of time pass before revert
+                                                        {gasLimit : 300000}
+                                                        )
+            await tx.wait()
+            return tx
+
+
+        }
+        console.log('\nAmount of tokens to sell', amounToSell)
     
     
         let amountIn = ethers.parseUnits(`${amounToSell}`, decimals) //convert to big int, added - 10 token for tax 
@@ -70,7 +102,7 @@ async function sellToken(tokenAddress, txHash){
         let approve = await tokenContract.approve(router02Add, amountIn)
 
         await approve.wait()
-        console.log('spending approve',approve.hash)
+        console.log('spending approve:\n',approve.hash)
 
         let tx = await router.swapExactTokensForETH(amountIn, //the amount of input tokens to send.
                                                     amountOutMin, //The amount of ETH to receive.
@@ -88,5 +120,5 @@ async function sellToken(tokenAddress, txHash){
         console.log("ERROR SELLING TOKENS: sellv2.js\n", e)
     }
 }
-sellToken('0xc83c07b22ca58461ab28dcae6318efa199926202','0xc273fc994d92d95a6d4fc2570180062336e3e2d033ea631b4913c105085dd684')
+//sellToken('0xc83c07b22ca58461ab28dcae6318efa199926202','0xc273fc994d92d95a6d4fc2570180062336e3e2d033ea631b4913c105085dd684')
 module.exports = { sellToken }

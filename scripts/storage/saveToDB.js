@@ -6,8 +6,7 @@ async function loadTo_db(txObj){
 
     try{
         let obj = JSON.stringify(txObj)
-        console.log('obj from Tx: \n', obj,'\n')
-
+    
         const data = await axios.post('http://127.0.0.1:9000/add_token_with_transaction/',  obj, {
 
         headers: {

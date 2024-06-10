@@ -45,7 +45,7 @@ async function sellToken(token){
     //get token balance and add sell the whole amount
     //let balance = await getTokenBalance(token)
     //console.log('total tokens to sell',balance, 'balance type', typeof balance)
-    let amountIn = ethers.parseUnits( '368870', decimals) //convert to big int
+    let amountIn = ethers.parseUnits( '9940', decimals) //convert to big int
 
     //load the lote size we put in and thats the minimum we get back
     let dataLoad = load()
@@ -70,4 +70,4 @@ async function sellToken(token){
     await tx.wait()
     console.log('transaction hash',tx.hash)
 }
-sellToken('0xa698d1692744c1ce1f80bfd304829440d9efaed7')
+sellToken('0xa378cb939ec7174c263c3985f8f4d04aace9f237')

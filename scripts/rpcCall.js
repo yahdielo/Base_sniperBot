@@ -44,6 +44,18 @@ class OP {
         return r.data.result;
     }
 
+    async getOutputAmount(txHash){
+        try{
+            let r = await this.call(["eth_getTransactionReceipt", [txHash]])
+
+            return r.data.result.logs
+            
+        } catch(e){
+            console.log(e)
+        }
+        
+    }
+
     async simulateBAS(simulationsObj){// BAS: BUY APPROVE SELL 
         let userSetup = load()
     
