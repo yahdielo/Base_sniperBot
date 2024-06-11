@@ -13,7 +13,7 @@ class DB{
     
         )
 
-        return data.data.response
+        return data.data
     }
     async get(endPoint){
 
@@ -33,7 +33,8 @@ class DB{
    {
             try{
 
-                let data = await this.load('/add_token_with_transaction', obj)
+                let data = await this.load('/add_token_with_transactions', obj)
+
                 return data
             
             } catch (e){
