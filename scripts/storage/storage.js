@@ -57,5 +57,22 @@ class DB{
 
    }
 
+   async changeStatus(transactionId) {
+    try {
+      const response = await axios.put(`http://127.0.0.1:9000/change_tx_status/${transactionId}`);
+      return response
+
+    } catch (error) {
+      console.error('Error during request:', error);
+    }
+  }
+
+  async status(txId){
+      
+      let r = await this.get(`/get_status/${txId}`)
+      return r
+  }
+  
+
 }
 module.exports = { DB }

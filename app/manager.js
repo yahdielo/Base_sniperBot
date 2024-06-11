@@ -1,5 +1,5 @@
 
-const { getTxFromDB } = require('../scripts/storage/getFromDB')
+const { DB } = require('../scripts/storage/storage.js')
 const { sleep } = require('../scripts/sleep')
 const { getPrice } = require('../scripts/getPrice')
 const { tokenInfo } = require('../scripts/tokenInfo')
@@ -12,6 +12,7 @@ const { ethers } = require('ethers')
  * if the token is above tp then initiate sell, if note the reapeat process every 4 seconds
  */
 
+const db = new DB()
 
 async function maneger(){
 
@@ -19,22 +20,37 @@ async function maneger(){
 
             while(true){
                 
-                let list = await getTxFromDB()
+                let list = await db.getOpenTxs()
 
                 for(let i = 0 ; i < list.length; i++){
 
                     let price = Number(list[i].price).toFixed(18)
                     let poolAddress = list[i].poolAddress
 
+                    let id = list[i].id
                     let tokenAddress = list[i].token
                     let txHash = list[i].txHash
+
+                    //get price get the actual LQ of token pools
+                    // if one of this pools is empty or drain the return will be null or false
                     let actualPrice = await getPrice(tokenAddress,poolAddress)
                     let symbol = await tokenInfo(tokenAddress)
 
-                    if(!actualPrice){
+                    //MANAGE WHEN LQ WAS RUG, MEANING THEIR IS NO LQ
+                    if(!actualPrice){//if is no LQ then change status to close on db
 
                         console.log(`${symbol['ticker']} `+'Token WAS RUG, CLOSING POS IN DB\n')
                         //change status on db to rug and keep going
+                        
+                        let response = await db.changeStatus(id)
+
+                        if(response.status === 200){
+
+                            console.log('position was close on DB but it was a rug MY G')
+
+                        } else {
+                            console.log('ERROR changing the status of a TRANSACTION')
+                        }
 
                     } 
 
@@ -45,20 +61,21 @@ async function maneger(){
 
                             console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,pnl)
 
-                            if(pnl * 1 > 10.00){
-                                let tx = await sellToken(tokenAddress, txHash)
-    
-                                console.log('sell transaction Hash: ', tx.hash)
-                            }
-                        }else {
+                            if(pnl * 1 > 10.00 && db.status(id) == true){
 
-                            
+                                let tx = await sellToken(tokenAddress, txHash)
+
+                                console.log(`${symbol['ticker']}`,'sell TXhash: ', tx.hash)
+                            }
+
+                        } else {
+
                             console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,pnl.slice(1))
 
-                            if(pnl.slice(1) * 1 > 10.00){
+                            if(pnl.slice(1) * 1 > 10.00 &&  db.status(id) == true){
                                 let tx = await sellToken(tokenAddress, txHash)
     
-                                console.log('sell transaction Hash: ', tx.hash)
+                                console.log(`${symbol['ticker']}`,'sell TXhash: ', tx.hash)
                             }
                         }
                              

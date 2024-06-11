@@ -2,21 +2,18 @@
 const { logEvents } = require('../scripts/Logs/logEvents');
 const { sleep } = require('../scripts/sleep');
 const { tokenInfo } = require('../scripts/tokenInfo');
-const { badActor } = require('../scripts/security/badActor')
-
 const { buyTokenWithEthV2 } = require('../scripts/swap/swapv2')
 const { simulateBundle } = require('../scripts/simulate/simulateTx')
-
-const { loadTo_db } = require('../scripts/storage/saveToDB')
-
 const { OP } = require('../scripts/rpcCall');
+const { DB } = require('../scripts/storage/storage.js')
 const { defi } = require('../scripts/vars');
-
-
 require('dotenv').config();
+
+
 
 const provider = process.env.BASE_RPC;
 const rpc = new OP(provider);
+const db = new DB() 
 //@ This is the main module of this bot
 // the first step is to scan new blocks for transaction to the uniswapv2Router
 // ones a transaction is spotted ill log it for me
@@ -63,7 +60,7 @@ async function main(){
 
                             if (buyObj){
 
-                                let s = await loadTo_db(buyObj)   
+                                let s = await db.loadToDB(buyObj) 
 
                                 if(s['status'] == 200){
                                     console.log('transaction was save to DB')   
