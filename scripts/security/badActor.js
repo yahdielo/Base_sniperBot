@@ -1,5 +1,4 @@
-const { deepStrictEqual } = require('assert')
-const { OP } = require('./rpcCall')
+const { OP } = require('../rpcCall')
 require('dotenv').config()
 
 const rpc = new OP(process.env.BASE_RPC)
@@ -100,12 +99,12 @@ async function deeper(senderAddress){
                     return true //true means is bad actor
                 }
             }
-            if(10 == j){//check 15 txs
+            if(6 == j){//check 7 txs
                 break
             }
         }
 
-        if( i == 5){//check 15 txs
+        if( i == 6){//check 15 txs
             return false
         }
     }

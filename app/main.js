@@ -2,19 +2,23 @@
 const { logEvents } = require('../scripts/Logs/logEvents');
 const { sleep } = require('../scripts/sleep');
 const { tokenInfo } = require('../scripts/tokenInfo');
-const { badActor } = require('../scripts/badActor')
 const { buyTokenWithEthV2 } = require('../scripts/swap/swapv2')
+const { simulateBundle } = require('../scripts/simulate/simulateTx')
 const { OP } = require('../scripts/rpcCall');
+const { DB } = require('../scripts/storage/storage.js')
 const { defi } = require('../scripts/vars');
-
 require('dotenv').config();
+
+
 
 const provider = process.env.BASE_RPC;
 const rpc = new OP(provider);
+const db = new DB() 
 //@ This is the main module of this bot
 // the first step is to scan new blocks for transaction to the uniswapv2Router
 // ones a transaction is spotted ill log it for me
 async function main(){
+    console.log('Scanning for new Tokens....!!')
     
     while(true){
         //list of all transaction in the block
@@ -34,18 +38,36 @@ async function main(){
 
                     //get token address from call data
                     let Address =  blockTxs[i].input.slice(34, 74);
-                    let address = '0x'+Address
+                    let tokenAddress = '0x'+Address
 
                     /** security checks*/
-                    let isVerify = await tokenInfo(address)// retusn false if contract is no verify
-                    let badActs = await badActor(blockTxs[i].from)
+                    let isVerify = await tokenInfo(tokenAddress)// retusn false if contract is no verify
+                    //let badActs = await badActor(blockTxs[i].from)
 
-                    if(badActs == true || isVerify == false){
+                    if(isVerify == false){
                         console.log('*************BAD ACTOR************')
-                    } else{
-                        
+
+                    } 
+                    else {
+
                         await logEvents(blockTxs[i]);
-                        await buyTokenWithEthV2(address)
+
+                        //simulate then buy approve sell bundle
+                        let simulations = simulateBundle(tokenAddress)
+
+                        if(simulations){//if simulation is succesfull, we buy
+                            let buyObj = await buyTokenWithEthV2(tokenAddress)
+
+                            if (buyObj){
+
+                                let s = await db.loadToDB(buyObj) 
+
+                                if(s['status'] == 200){
+                                    console.log('transaction was save to DB')   
+                                }
+
+                             }
+                        }
                     }
                 }
                }

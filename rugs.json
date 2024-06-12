@@ -33,5 +33,33 @@
         "poolAddress": "0xbc976832545f92EF62A1e7069728e4006EE9D758",
         "txHash": "0xe4c773f0313b3ad3e64ff0fc9db9503a27f2969f1a09a9e31fc4f272c269d6eb",
         "status": "open"
+    },
+    "0x698dc45e4f10966f6d1d98e3bfd7071d8144c233": {
+        "buyPrice": "48.31331174564608362",
+        "lote": "0.0016",
+        "poolAddress": "0x76Fc8DbF2022EE75612cb74ec80caF6b3ccFfb23",
+        "txHash": "0x9d64e6eb797d40028a3b50721188ad55e659b82042cdcdaf3c3fa5a60b3dc68b",
+        "status": "open"
+    },
+    "0x8aa36c1630515aae62bd4ee36007bde4e698f747": {
+        "buyPrice": "1.150795",
+        "lote": "0.0016",
+        "poolAddress": "0x1F605A9801020416316B0e65BD13506165f5a58c",
+        "txHash": "0x77d50a9f1311fd3d788551b94b8632aa419a4fb511b74e197990bec5f7d5b431",
+        "status": "open"
+    },
+    "0x671db7cdbfc516060fcba3226d68850362963cdd": {
+        "buyPrice": "1.19094759702840297",
+        "lote": "0.0016",
+        "poolAddress": "0x0D0806E6E6A22945e3837689f720a8C4dBA94eA9",
+        "txHash": "0x33a68dd89dba6f0d3ad28677f620a139c3002d907c8b7f68221c39a76c301066",
+        "status": "open"
+    },
+    "0x8ef8057a7df610a97cc9fbe02026807f8ee483e6": {
+        "buyPrice": "0.389943999999",
+        "lote": "0.0016",
+        "poolAddress": "0x82fAc3d632c3B2a1EEb5eFaea19a17871F7822c9",
+        "txHash": "0x903fc3d9534f256f3056a29764f196cc1f0302c5b35957fc3456904a8305afa3",
+        "status": "open"
     }
 }

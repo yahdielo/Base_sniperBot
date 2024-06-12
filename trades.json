@@ -1,1 +1,9 @@
-{"0x698dc45e4f10966f6d1d98e3bfd7071d8144c233":{"buyPrice":"50.384792309609685718","lote":"0.0016","poolAddress":"0x76Fc8DbF2022EE75612cb74ec80caF6b3ccFfb23","txHash":"0x229a98a2d7110fe8acea6452a4e14d77d496d5204800fd442c7758d059ec2e14","status":"open"},"0x8aa36c1630515aae62bd4ee36007bde4e698f747":{"buyPrice":"1.150795","lote":"0.0016","poolAddress":"0x1F605A9801020416316B0e65BD13506165f5a58c","txHash":"0x77d50a9f1311fd3d788551b94b8632aa419a4fb511b74e197990bec5f7d5b431","status":"open"}}
+{
+    "0x698DC45e4F10966f6D1D98e3bFd7071d8144C233": {
+        "buyPrice": "0.000000000002165348",
+        "lote": "0.00007",
+        "poolAddress": "0x76Fc8DbF2022EE75612cb74ec80caF6b3ccFfb23",
+        "txHash": "0x1a37d6cb86772a53cc13a70e27400cfc13cc7b55c6a28f9e9469f34be118ff74",
+        "status": "open"
+    }
+}
