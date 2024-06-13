@@ -52,8 +52,88 @@ require('dotenv').config();
       return { 'callData': CallData}
    },
 
-   buildSellCallData : function(tx){ 
+   preSellSimulation : async function(tx){  
+      try{
 
+            //loading lote size
+            let info = load()
+            let myWallet = info.setup.msgSender
+   
+            //get amount og tokens to sell
+            let toSell = await rpc.getOutputAmount(txHash)
+   
+            let tokenAddress = toSell[2].address
+   
+            //getting decimal places of token
+            //token contract intance
+            let tokenContract = new ethers.Contract(tokenAddress, tokenAbi, signer)
+            let decimals = await tokenContract.decimals()
+   
+            //formatThe data
+            let hexData =  toSell[toSell.length - 1]
+            let rawHexData= hexData.data
+            let hexAmount =  '0x' + rawHexData.slice(194)
+            let amounToSell = ethers.formatUnits(hexAmount, decimals) //decode the hex value
+            console.log(amounToSell)
+ 
+         if (amounToSell != 0){
+ 
+             let amountToSell =  rawHexData.slice(194)
+             //build the minimun to get back for eth with lote from the set up
+             //the minimun to get back is lote -%5
+             let rawLote = ethers.parseUnits(info.setup.lote)
+             let lote = rawLote.toString(16) //convert lote to hex
+ 
+             
+             /** this process is to convert a string 0.001 to the raw value for the evm*/
+             let mSpace = '0000000000000000000000000000000000000000000000000000000000000000'
+             let sliceSpace = mSpace.slice(lote.length)
+             let amountETHtoGetBack= sliceSpace+lote
+ 
+             console.log(amountETHtoGetBack)
+ 
+             //build the deadline
+             const _deadline = Math.floor(Date.now() / 1000) + 60 * 2;//2 minutes
+             const deadline = _deadline.toString(16)
+ 
+             let sellData = `0x18cbafe5${amountToSell}${amountETHtoGetBack}00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000${myWallet.slice(2)}00000000000000000000000000000000000000000000000000000000${deadline}0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000${tokenAddress.slice(2)}0000000000000000000000004200000000000000000000000000000000000006`
+ 
+             return sellData
+             
+         } else {
+ 
+             let amountToSell =  rawHexData.slice(194-64, 194)
+             //build the minimun to get back for eth with lote from the set up
+             //the minimun to get back is lote -%5
+             let rawLote = ethers.parseUnits(info.setup.lote)
+             let lote = rawLote.toString(16) //convert lote to hex
+ 
+             
+             /** this process is to convert a string 0.001 to the raw value for the evm*/
+             let mSpace = '0000000000000000000000000000000000000000000000000000000000000000'
+             let sliceSpace = mSpace.slice(lote.length)
+             let amountETHtoGetBack= sliceSpace+lote
+ 
+             console.log(amountETHtoGetBack)
+ 
+             //build the deadline
+             const _deadline = Math.floor(Date.now() / 1000) + 60 * 2;//2 minutes
+             const deadline = _deadline.toString(16)
+ 
+             let sellData = `0x18cbafe5${amountToSell}${amountETHtoGetBack}00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000${myWallet.slice(2)}00000000000000000000000000000000000000000000000000000000${deadline}0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000${tokenAddress.slice(2)}0000000000000000000000004200000000000000000000000000000000000006`
+ 
+             return sellData
+ 
+         }  
+      } catch(e) {
+ 
+            console.log(e)
+     }
+
+   },
+
+   buildSellCallData : function(tx){ 
+    
       console.log('building SellCallData....!')
       try {
          //this call data is neded to simulate the whole bundle
@@ -68,11 +148,11 @@ require('dotenv').config();
       let rawLote = ethers.parseUnits(loadData.setup.lote)
       let lote = rawLote.toString(16)
 
-      //set the raw data with raw lote inside
+      /** this process is to convert a string 0.001 to the raw value for the evm*/
       let mSpace = '0000000000000000000000000000000000000000000000000000000000000000'
       let sliceSpace = mSpace.slice(lote.length)
-      //new Min eth to get back from the sell in hex
       let amountETHtoGetBack= sliceSpace+lote
+
 
       /** THE bellow code is to hanfdle the fisrt simulation call data
       * cleaning it, gett the info to build the sell transacton
