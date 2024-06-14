@@ -1,9 +1,10 @@
 const axios = require("axios");
-const { buildCallData } = require('../scripts/simulate/buildCallData')
+const { BUILDER } = require('./swap/simulate/builder')
 const { defi } = require('./vars');
 const { load } =  require('./load');
 const { ethers } = require("ethers");
 
+const builder = new BUILDER()
 
 class OP {
 
@@ -44,10 +45,15 @@ class OP {
         return r.data.result;
     }
 
+    async txReceipt(){
+        //this methods gets the logs and details of a transaction by hash
+        let r = await this.call(["eth_getTransactionReceipt", [txHash]])
+    }
+
     async getOutputAmount(txHash){
         try{
-            let r = await this.call(["eth_getTransactionReceipt", [txHash]])
 
+            let r = await this.call(["eth_getTransactionReceipt", [txHash]])
             return r.data.result.logs
             
         } catch(e){
@@ -90,12 +96,12 @@ class OP {
             console.log('ERROR in FILE: rpcCall simulateBundle Method:\n','TYPE ERROR:',e.code,'\n')
         }
     }
-    async simulate(tokenToBuy){  
+    async simulate(tokenAddress){  
     
             //to load currentl user lote size on setupjson
             let userSetup = load()
 
-            let [buyCallData, decimal] = await buildCallData.buildBuyCallData(tokenToBuy)
+            let [buyCallData, decimal] = await builder.buildBuyCallData(tokenAddress)
             if(!buyCallData){
                 return false
             }
