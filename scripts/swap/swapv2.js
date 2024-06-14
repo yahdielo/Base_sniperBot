@@ -1,7 +1,7 @@
 const { ethers} = require('ethers')
 const { defi } = require('../vars')
-const { save } = require('../save')
 const { load } = require('../load')
+const { DB } = require('../storage/storage')
 require('dotenv').config()
 /** this module is to swap tokens from the uniswapv2 router02 */
 
@@ -10,6 +10,10 @@ require('dotenv').config()
 /** then calla  */
 // function getReserves() public view returns (uint112 _reserve0, uint112 _reserve1, uint32 _blockTimestampLast)
 // to get the reserves / liquidity of the tokens, from this i can get price , token0 / token1 = price
+
+
+//intance of db
+const db = new DB(process.env.DB_END_POINT)
 
 const provider = new ethers.JsonRpcProvider(process.env.BASE_RPC);
 const signer = new ethers.Wallet(process.env.WALLET0, provider);
@@ -39,6 +43,7 @@ async function pairInfo(tokenAddress){
     //confirm pair exisit
     // function getPair(address tokenA, address tokenB) external view returns (address pair);
     let pairAddress = await factory.getPair(weth,tokenAddress);
+    
     if(!pairAddress){
         console.log('pair not exist')
         return
@@ -127,7 +132,6 @@ async function buyTokenWithEthV2(tokenAddress){
         'open' : true,
         'txHash' : tx.hash.toString()
     }
-   
     return obj
 
    } catch(e){
@@ -135,6 +139,6 @@ async function buyTokenWithEthV2(tokenAddress){
         return false
    }
 }
-
+//buyTokenWithEthV2('0xe3086852a4b125803c815a158249ae468a3254ca')
 module.exports = { buyTokenWithEthV2 }
 
