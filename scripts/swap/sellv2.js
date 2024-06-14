@@ -31,9 +31,8 @@ let weth = '0x4200000000000000000000000000000000000006'
 const factAbi = require('../ABIs/v2FactoryABI.json')
 const factoryAdd = defi.uniswapv2Factory
 const factory = new ethers.Contract(factoryAdd, factAbi, signer)
-
 let poolAbi = require('../ABIs/uniswapv2Pair.json');
-const { getTokenBalance } = require('../tokenBalance');
+
 
 async function sellToken(tokenAddress, txHash){
 
@@ -54,7 +53,7 @@ async function sellToken(tokenAddress, txHash){
         let hexData =  toSell[toSell.length - 1]
         let rawHexData= hexData.data
         let hexAmount =  '0x' + rawHexData.slice(194)
-        let amounToSell = ethers.formatUnits(hexAmount) //decode the hex value
+        let amounToSell = ethers.formatUnits(hexAmount, decimals) //decode the hex value
 
         if (amounToSell == 0){
 
