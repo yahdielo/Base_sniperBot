@@ -1,18 +1,22 @@
 
 const { DB } = require('../scripts/storage/storage.js')
+const { OP } = require('../scripts/rpcCall')
 const { sleep } = require('../scripts/sleep')
 const { getPrice } = require('../scripts/getPrice')
 const { tokenInfo } = require('../scripts/tokenInfo')
+const { buildCallData } = require('../scripts/swap/simulate/builder')
 const { sellToken } = require('../scripts/swap/sellv2')
 const { ethers } = require('ethers')
-
+require('dotenv').config()
 /**
  * The Manager function will call all open transaction from the DB
  * then call paitLQ to compute the current rpice of the token
  * if the token is above tp then initiate sell, if note the reapeat process every 4 seconds
  */
 
-const db = new DB()
+ const db = new DB(process.env.DB_END_POINT)
+const rpc = new OP(process.env.BASE_RPC)
+
 
 async function maneger(){
 
@@ -37,13 +41,14 @@ async function maneger(){
                     let symbol = await tokenInfo(tokenAddress)
 
                     //MANAGE WHEN LQ WAS RUG, MEANING THEIR IS NO LQ
-                    if(!actualPrice){//if is no LQ then change status to close on db
+                    if(!actualPrice){
 
                         console.log(`${symbol['ticker']} `+'Token WAS RUG, CLOSING POS IN DB\n')
-                        //change status on db to rug and keep going
-                        
+
+                        //change status on db to rug 
                         let response = await db.changeStatus(id)
 
+                        //updated was sucessfull & error
                         if(response.status === 200){
 
                             console.log('position was close on DB but it was a rug MY G')
@@ -54,35 +59,99 @@ async function maneger(){
 
                     } 
 
-                        let PNL = calculateProfit(price, actualPrice)
-                        let pnl = PNL.toFixed(2)
+                    //if token has LQ we get the price to log the pnl
+                    //and if price is above target TP sell the token
+                    let PNL = calculateProfit(price, actualPrice)
+                    let pnl = PNL.toFixed(2)
 
-                        if(pnl.indexOf('-') == -1){
 
-                            console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,pnl)
+                    /**somethins the pnl is negative 
+                     * because of uniswap get pairLiquiduty Function
+                     * the return values are not always with WETH LQ in the index 0
+                     * so my rpoach was to just slice the - of the string
+                     */
+                    if(pnl.indexOf('-') == -1){//if pnl is -1 is not a negative number
 
-                            if(pnl * 1 > 10.00 && db.status(id) == true){
+                        console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,pnl)
+
+                        //if pnl is over %25 we want to sell
+                        if(pnl * 1 > 25.00){
+
+                            //check for status on database to be open
+                            let s = await db.status(id)
+
+                            if(s == true){//if tx is open it means we can close the trade by selling
+
+                                //i want to simulate the approve and sell of the tokens
+
+                                try{
+
+                                    let tx = await rpc.si
+
+
+                                } catch(e){
+
+                                }
 
                                 let tx = await sellToken(tokenAddress, txHash)
 
-                                console.log(`${symbol['ticker']}`,'sell TXhash: ', tx.hash)
+                                console.log(`${symbol['ticker']}`,`SELL PNL %${pnl}\nSELL TXhash: `, tx.hash,'\n')
+
+                                //change the transaction status to close
+                                //meaning we no longer have an open position
+                                let response = await db.changeStatus(id)
+
+                                //check all the updates on the db are good
+                                if (response.status != 200){
+
+                                    console.log('couldnt load tx to DB')
+
+                                } else {
+
+                                    console.log('tx save to DB\n')
+                                }
+
+                               
                             }
+                        }
 
                         } else {
 
-                            console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,pnl.slice(1))
+                            /** while  nPnl is not bigger than %25
+                             * we will just print the pnl
+                             * if nPnl passes %25:
+                             * we will sell and console the pnl of the sell and txHash
+                            */
 
-                            if(pnl.slice(1) * 1 > 10.00 &&  db.status(id) == true){
-                                let tx = await sellToken(tokenAddress, txHash)
-    
-                                console.log(`${symbol['ticker']}`,'sell TXhash: ', tx.hash)
+                            let nPnl = ""+pnl.slice(1)
+
+                            console.log(`${symbol['ticker']}: ${tokenAddress}  PNL: %`,nPnl)
+
+                            if(nPnl * 1 > 25.00){
+
+                                // check is status is open, to not try to sell the rug
+                                let s = await db.status(id) 
+
+                                if(s == true){
+
+                                    let tx = await sellToken(tokenAddress, txHash)
+
+                                    let response = await db.changeStatus(id)
+
+                                    if (response.status != 200){
+                                        console.log('couldnt load tx to DB')
+                                    } else {
+                                        console.log('tx save to DB\n')
+                                    }
+
+                                    console.log(`${symbol['ticker']}`,`SELL PNL %${nPnl}\nSELL TXhash: `, tx.hash,'\n')
+                                }
                             }
-                        }
-                             
+                        }    
                 } 
-                console.log('=======================================')
 
-                await sleep(5000)
+                console.log('=======================================')
+                await sleep(7000)
 
             }    
         

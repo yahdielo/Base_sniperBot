@@ -1,8 +1,9 @@
-const { OP } = require('../rpcCall')
-const { buildCallData } = require('./buildCallData')
+const { OP } = require('../../rpcCall')
+const { BUILDER } = require('../../swap/simulate/builder')
 require('dotenv').config()
 
 const rpc = new OP(process.env.BASE_SELLER_RPC)
+const builder = new BUILDER()
 
 async function simulateBundle(tokenAddress){
   
@@ -13,7 +14,7 @@ async function simulateBundle(tokenAddress){
     return false
   }
 
-  let sellCallData = buildCallData.buildSellCallData(tx)//this return buyCalldata, sellcallAta and approve call data
+  let sellCallData = builder.buildSellCallData(tx)//this return buyCalldata, sellcallAta and approve call data
 
   let bundle = await rpc.simulateBAS(sellCallData)
 
