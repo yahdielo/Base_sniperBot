@@ -41,10 +41,33 @@ class OP {
         let r = await this.call(["eth_blockNumber"]);
         return r.data.result;
     }
+    async getBytecode(contractAddress){
+        try{
+            let r = await this.call(
+                [
+                    "eth_getCode",
+                    [contractAddress,'latest']
+                ]
+                )//get code from latest block
+                return r.data.result
 
-    async txReceipt(){
-        //this methods gets the logs and details of a transaction by hash
-        let r = await this.call(["eth_getTransactionReceipt", [txHash]])
+        } catch(e){
+            console.log(e)
+            return{
+                status:false
+            }
+        }
+    }
+
+    async txReceipt(txHash){
+        try{
+            //this methods gets the logs and details of a transaction by hash
+            let r = await this.call(["eth_getTransactionReceipt", [txHash]])
+            return r.data.result
+
+        } catch(e){
+            return {status:false,error:e}
+        }
     }
 
     async getOutputAmount(txHash){

@@ -9,6 +9,11 @@ const defi = {
     uniswapv2Factory : '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6',
     uniswapV2Router02 : '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
 
+    badFunctions: {
+        selectors:{
+            claimGas:"0x05bafd92",//when this function is called it drains my tokens
+        },
+    },
     selectors : {
         '0xe8e33700' : 'addLiquidity',// erc20 /erc20
         '0xf305d719' : 'addLiquidityETH', //eth to WETH / token

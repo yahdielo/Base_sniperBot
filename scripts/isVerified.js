@@ -25,8 +25,13 @@ const isVerified = async (address) => {
             let contract = new ethers.Contract(address, abi , signer);
             let symbol = await contract.symbol();
             let totalSupply = await contract.totalSupply()
+            let decimals = await contract.decimals()
 
-            return { 'ticker' : `${symbol}`, 'supply': totalSupply};
+            return { 
+                    'ticker' : `${symbol}`,
+                    'supply': totalSupply,
+                    'decimals':decimals
+                };
         }
 
     } catch(err){

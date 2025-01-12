@@ -24,6 +24,7 @@ const factoryAdd = defi.uniswapv2Factory
 
 class Swapper{
     constructor(ProviderEndpoint,PVK){
+        this.lote = data.lote
         this.provider = new ethers.JsonRpcProvider(ProviderEndpoint)
         this.signer = new ethers.Wallet(PVK,this.provider)
         this.router = new ethers.Contract(router02Add, routerAbi, this.signer)
@@ -137,22 +138,18 @@ class Swapper{
      }
 
      async snipe(token){
-         let tx = await this.sniper.snipe(token,this.signer.address,{
-            value:ethers.parseUnits('0.00001'),gasLimit:1000000
-        })
-         tx.wait();
-         return tx
+         try{
+            let tx = await this.sniper.snipe(token,this.signer.address,{
+                value:ethers.parseUnits(this.lote),gasLimit:1000000
+            })
+             tx.wait();
+             console.log(tx)
+             return tx.txHash
+         }catch(e){
+             return false
+
+         }
      }
 
-     async simulate(tokenAddress,amount){
-         try {
-            let sim = await this.simulator.simulate(tokenAddress,amount,{gasLimit:3000000})
-            sim.wait()
-            return sim
-
-         } catch(e){
-             return e}
-
-     }
 }
 module.exports = { Swapper }
