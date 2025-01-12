@@ -11,7 +11,7 @@ const abi = require('./ABIs/erc20.json')
 
 //LOOK IN TO: for some reason the abi is save in the dir im calling the function
 //@DEV currenlty this module is use to get the token abi to get symbol, total spply for the console.log
-const tokenInfo = async (address) => { 
+const isVerified = async (address) => { 
 
     const url = `https://api.basescan.org/api?module=contract&action=getabi&address=${address}&apikey=${process.env.BASESCAN_API_KEY}`;
     try{
@@ -34,4 +34,4 @@ const tokenInfo = async (address) => {
     }
 }
 //getAbi('0xf18958b476de2be17ab6da8d1337408f538b10aa');
-module.exports = { tokenInfo }
+module.exports = { isVerified }

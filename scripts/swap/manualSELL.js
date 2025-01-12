@@ -2,10 +2,10 @@ const { ethers} = require('ethers')
 const { defi } = require('../vars')
 const { OP } = require('../rpcCall');
 const { load } = require('../load')
-const { getTokenBalance } = require('../tokenBalance')
+//const { getTokenBalance } = require('../tokenBalance')
 require('dotenv').config()
 /** this module is to swap tokens from the uniswapv2 router02 */
-
+const data = load()
 /**get pool address  */
 // getPair(address tokenA, address tokenB) function that returns the address of the pair contract
 /** then calla  */
@@ -20,7 +20,7 @@ let rpc = new OP(provider);
 
 //contract router instance
 const abi = require('../ABIs/uniswapV2Router02.json')
-const router02Add = defi.uniswapV2Router02
+const router02Add = '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24'
 const router = new ethers.Contract(router02Add, abi, signer)
 
 //facotry intance
@@ -45,11 +45,15 @@ async function sellToken(token){
     //get token balance and add sell the whole amount
     //let balance = await getTokenBalance(token)
     //console.log('total tokens to sell',balance, 'balance type', typeof balance)
-    let amountIn = ethers.parseUnits( '170', decimals) //convert to big int
+
+    let myBalance = await tokenContract.balanceOf('0xb4d0bd19178EA860D5AefCdEfEab7fcFE9D8EF17')
+    let balance = ethers.formatUnits(myBalance,decimals);
+    console.log(balance)
+
+    let amountIn = ethers.parseUnits(balance, decimals) //convert to big int
 
     //load the lote size we put in and thats the minimum we get back
-    let dataLoad = load()
-    let amountOutMin = ethers.parseUnits('0.0000001')//amount min is lote size
+    let amountOutMin = ethers.parseUnits('0')//data.lote)//amount min is lote size
   
     let path = [token,weth]
 
@@ -60,14 +64,19 @@ async function sellToken(token){
     await approve.wait()
     console.log('spending approve',approve.hash)
 
-    let tx = await router.swapExactTokensForETH(amountIn, //the amount of input tokens to send.
-                                                amountOutMin, //The amount of ETH to receive.
-                                                path, //pait trading path
-                                                signer.address, //recipient of the trade output
-                                                deadline, //deadline, amount of time pass before revert
-                                                {gasLimit : 300000}
-                                                )
-    await tx.wait()
-    console.log('transaction hash',tx.hash)
+    try {
+        let tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(amountIn, //the amount of input tokens to send.
+            amountOutMin, //The amount of ETH to receive.
+            path, //pait trading path
+            signer.address, //recipient of the trade output
+            deadline, //deadline, amount of time pass before revert
+            {gasLimit : 500000}
+            )
+            await tx.wait()
+            console.log('transaction hash',tx.hash)
+
+    } catch(e){
+        console.log(e)
+    }
 }
-sellToken('0x271ca4028f2772a221158dc34baaa068a3333108')
+//sellToken("0x532f27101965dd16442E59d40670FaF5eBB142E4")
