@@ -143,7 +143,7 @@ class Swapper{
                 value:ethers.parseUnits(this.lote),gasLimit:1000000
             })
              tx.wait();
-             console.log(tx)
+             console.log(tx.hash)
              return tx.txHash
          }catch(e){
              return false
