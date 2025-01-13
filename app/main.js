@@ -1,19 +1,22 @@
 
 const { logEvents } = require('../scripts/Logs/logEvents');
-const { sleep } = require('../scripts/sleep');
-const { tokenInfo } = require('../scripts/tokenInfo');
-const { buyTokenWithEthV2 } = require('../scripts/swap/swapv2')
-const { simulateBundle } = require('../scripts/swap/simulate/simulateBundle')
+const { isVerified } = require('../scripts/isVerified');
+const {Utils} = require('../scripts/utils')
+const { Swapper } = require('../scripts/swap/swapper.js')
+const { ethers } = require('ethers');
 const { OP } = require('../scripts/rpcCall');
 const { DB } = require('../scripts/storage/storage.js')
 const { defi } = require('../scripts/vars');
 require('dotenv').config();
 
 
-
-const provider = process.env.BASE_RPC;
-const rpc = new OP(provider);
+const endpoint = process.env.BASE_RPC;
+const rpc = new OP(endpoint);
 const db = new DB() 
+
+const utils = new Utils()
+const swapper = new Swapper(endpoint,process.env.WALLET0)
+
 //@ This is the main module of this bot
 // the first step is to scan new blocks for transaction to the uniswapv2Router
 // ones a transaction is spotted ill log it for me
@@ -40,39 +43,58 @@ async function main(){
                     let Address =  blockTxs[i].input.slice(34, 74);
                     let tokenAddress = '0x'+Address
 
-                    /** security checks*/
-                    let isVerify = await tokenInfo(tokenAddress)// retusn false if contract is no verify
-                    //let badActs = await badActor(blockTxs[i].from)
+                    /** SECURITY BLOCK*/
+                    let isVerifyObj = await isVerified(tokenAddress)// retusn false if contract is no verify
+                    /* 
+                    ADD BYTE CODE CHECK
+                    FOR MALITIUS CONTRACT F()
+                        ->>////here
+                    */
+                        let bytecode = await rpc.getBytecode(tokenAddress);
+                        let scanResult = utils.scanBytecodeForSelectors(bytecode)
 
-                    if(isVerify == false){
+                    if(isVerifyObj == false || scanResult == false ){
                         console.log('*************BAD ACTOR************')
+                        // bad actor 0xA8d54b502564F32e6b6f5F7504DAd870e116ff80
 
                     } 
                     else {
-
+                        //log the token we found
                         await logEvents(blockTxs[i]);
-
-                        //simulate then buy approve sell bundle
-                        let simulations = simulateBundle(tokenAddress)
-
-                        if(simulations){//if simulation is succesfull, we buy
-                            let buyObj = await buyTokenWithEthV2(tokenAddress)
-
-                            if (buyObj){
-
-                                let s = await db.loadToDB(buyObj) 
-
-                                if(s['status'] == 200){
-                                    console.log('transaction was save to DB')   
-                                }
-
-                             }
+                        //simulate and buy with sniper function
+                        let txHash = await swapper.snipe(tokenAddress)
+                        console.log(txHash)
+                        console.log(`Tx: https://basescan.org/tx/${txHash}`)
+                        //get tx reciept to get tx info
+                        let txObj = rpc.txReceipt(txHash);
+                        let logsLength = txObj.logs.length 
+                        if (logsLength == 0){
+                            console.log("fishi Stuff didnt buy")
+                        }else{
+                            let data = txObj.logs[logsLength-1]
+                            let hexAmount = '0x'+data.slice(127,127+64)
+                            let amount = ethers.formatUnits(hexAmount,isVerifyObj.decimals)
+                            console.log('cantidad comprada',amount);
                         }
+ 
+                        //console.log('this is buy obj',buyObj);
+
+                        /*
+                         if (buyObj){
+
+                            let s = await db.loadToDB(buyObj) 
+
+                            if(s['status'] == 200){
+                                console.log('transaction was save to DB')   
+                            }
+
+                            }*/
+                         
                     }
                 }
                }
             }
-            await sleep(2000);
+            await utils.sleep(2000);
         }
     }
 

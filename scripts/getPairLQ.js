@@ -25,7 +25,6 @@ let poolAbi = require('./ABIs/uniswapv2Pair.json');
 
 async function pairLQ(tokenAddress){
 
-
     //token contract intance to get token decimal
     let tokenContract = new ethers.Contract(tokenAddress, tokenAbi, signer)
     let decimals = await tokenContract.decimals();

@@ -4,10 +4,16 @@ const defi = {
     '0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24' : 'uniswapV2Router002',//swapexactEthForTokensSopportinFeesOnToken
     '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24' : 'uniswapV2Router02',//swapexactEthForTokens
     '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6' : 'uniswapV2Factory', // handles creations of pools uniV2
+    "weth":"0x4200000000000000000000000000000000000006",
 
     uniswapv2Factory : '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6',
     uniswapV2Router02 : '0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24',
 
+    badFunctions: {
+        selectors:{
+            claimGas:"0x05bafd92",//when this function is called it drains my tokens
+        },
+    },
     selectors : {
         '0xe8e33700' : 'addLiquidity',// erc20 /erc20
         '0xf305d719' : 'addLiquidityETH', //eth to WETH / token
@@ -24,7 +30,9 @@ const defi = {
         '0x91337a62FaE969e2BcaDeb5B86E6874EbC117286' : 'wif (dogwithbluehat)',
         '0x0f884a04d15a3cf4aecda7de0288c3a611326839' : 'CJ',
         '0x58c385854294F0347242Cf2EC227122928cD5B23' : 'BaseParty'
-    }
+    },
+    simulatorAddress:"0xea7d712dD118d72549F47978C0ea82b43C33750B",
+    sniperAddress:"0xAbC1F285739bf8EaD3CBAc0438abf7358D9C1357"
 }
 
 module.exports = { defi }
